@@ -10,6 +10,9 @@ multi-church release.
 
 ## Windows installer
 
+[Download the preview installer](dist/FOH-Service-Planner-Setup-PREVIEW.exe?raw=1)
+for 64-bit Windows. It includes Node.js; users do not need to install Node.js.
+
 Build on 64-bit Windows with Node.js 18 or later, PowerShell 7, and the .NET
 Framework C# compiler:
 
@@ -69,7 +72,8 @@ npm test
 ```
 
 Do not commit `.env` files, tokens, local plans, user lists, or mixer presets.
-The installer build output is also excluded from Git.
+Build output is ignored by default; the published preview installer is tracked
+explicitly.
 
 ## License
 
