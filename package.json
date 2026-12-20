@@ -1,0 +1,27 @@
+{
+  "name": "foh-service-planner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Planning Center to FOH mix cue sheet workflow for Behringer WING preparation.",
+  "type": "module",
+  "bin": {
+    "foh-plan": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node test/users.test.js && node test/fx.test.js && node --test test/planning-center-oauth.test.js",
+    "ui": "node src/server.js",
+    "setup:personal": "node tools/setup-personal-token.js",
+    "build:windows": "pwsh -NoProfile -File tools/windows-installer/build.ps1",
+    "test:windows-installer": "pwsh -NoProfile -File tools/windows-installer/test.ps1",
+    "service-types": "node src/cli.js service-types",
+    "plans": "node src/cli.js plans",
+    "generate": "node src/cli.js generate",
+    "show": "node src/cli.js show",
+    "wing-preview": "node src/cli.js wing-preview",
+    "wing-send": "node src/cli.js wing-send"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

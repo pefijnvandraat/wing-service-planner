@@ -1,0 +1,41 @@
+{
+  "defaultCue": {
+    "leadVocal": "",
+    "backingVocals": [],
+    "mixNotes": {
+      "volume": "",
+      "pan": "",
+      "delay": "",
+      "reverb": "",
+      "other": ""
+    },
+    "wingCommands": []
+  },
+  "titlePresets": {
+    "Example Song Title": {
+      "leadVocal": "Jane",
+      "backingVocals": ["John", "Alex"],
+      "mixNotes": {
+        "volume": "Lead vocal +2 dB, backing vocals tucked under lead",
+        "pan": "Acoustic L20, electric R25",
+        "delay": "Quarter note, tap tempo from song",
+        "reverb": "Plate, medium decay",
+        "other": "Mute speaking mics after song starts"
+      },
+      "wingCommands": []
+    }
+  },
+  "itemTypeDefaults": {
+    "song": {
+      "mixNotes": {
+        "delay": "Check tempo/key before service",
+        "reverb": "Use song vocal plate"
+      }
+    },
+    "header": {
+      "mixNotes": {
+        "other": "No mixer cue by default"
+      }
+    }
+  }
+}

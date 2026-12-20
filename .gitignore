@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+runs/
+users.json
+npm-debug.log*
+dist/
+data/mix-notes.json
+*.log

@@ -1,0 +1,2938 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FOH Service Planner</title>
+    <link rel="icon" href="data:,">
+    <script>
+      (() => {
+        const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+        const savedTheme = localStorage.getItem("fohUiTheme");
+        const theme =
+          savedTheme || param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.setAttribute("data-skin", localStorage.getItem("fohUiSkin") || "default");
+        document.documentElement.setAttribute("lang", localStorage.getItem("fohUiLang") || "en");
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --cp-bg: #f7f4ef;
+        --cp-bg-elevated: #fcfbf8;
+        --cp-surface: #ffffff;
+        --cp-surface-soft: #f5f5f5;
+        --cp-border: #dedede;
+        --cp-border-strong: #919191;
+        --cp-text: #242424;
+        --cp-text-muted: #5c5c5c;
+        --cp-text-soft: #6f6f6f;
+        --cp-accent: #b11f4b;
+        --cp-accent-hover: #9a1a41;
+        --cp-accent-soft: rgba(177, 31, 75, 0.08);
+        --cp-accent-fg: #ffffff;
+        --cp-success: #16a34a;
+        --cp-danger: #dc2626;
+        --cp-warning: #f59e0b;
+        --cp-link: #0078d4;
+        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+        --cp-overlay: rgba(255, 255, 255, 0.8);
+        --cp-panel: rgba(255, 255, 255, 0.86);
+        --cp-panel-strong: rgba(255, 255, 255, 0.96);
+        --cp-sheen: rgba(255, 255, 255, 0.55);
+        --cp-highlight: rgba(177, 31, 75, 0.12);
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --cp-bg: #3d3b3a;
+        --cp-bg-elevated: #343231;
+        --cp-surface: #292929;
+        --cp-surface-soft: #2e2e2e;
+        --cp-border: #474747;
+        --cp-border-strong: #5f5f5f;
+        --cp-text: #dedede;
+        --cp-text-muted: #919191;
+        --cp-text-soft: #b0b0b0;
+        --cp-accent: #fd8ea1;
+        --cp-accent-hover: #fb7b91;
+        --cp-accent-soft: rgba(253, 142, 161, 0.14);
+        --cp-accent-fg: #1a1a1a;
+        --cp-success: #4ade80;
+        --cp-danger: #f87171;
+        --cp-warning: #fbbf24;
+        --cp-link: #4da6ff;
+        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+        --cp-overlay: rgba(41, 41, 41, 0.88);
+        --cp-panel: rgba(41, 41, 41, 0.72);
+        --cp-panel-strong: rgba(41, 41, 41, 0.96);
+        --cp-sheen: rgba(255, 255, 255, 0.04);
+        --cp-highlight: rgba(253, 142, 161, 0.12);
+      }
+      html[data-skin="wing"] {
+        color-scheme: dark;
+        --cp-bg: #05080b;
+        --cp-bg-elevated: #0c1218;
+        --cp-surface: #111923;
+        --cp-surface-soft: #0a1118;
+        --cp-border: #283849;
+        --cp-border-strong: #4a6b85;
+        --cp-text: #e8f7ff;
+        --cp-text-muted: #8fb4c9;
+        --cp-text-soft: #bed8e6;
+        --cp-accent: #18c8ff;
+        --cp-accent-hover: #55d8ff;
+        --cp-accent-soft: rgba(24, 200, 255, 0.17);
+        --cp-accent-fg: #031017;
+        --cp-success: #50ff8f;
+        --cp-danger: #ff5f6d;
+        --cp-warning: #ffbf38;
+        --cp-link: #5adcff;
+        --cp-shadow: 0 22px 60px rgba(0, 0, 0, 0.52);
+        --cp-overlay: rgba(5, 8, 11, 0.86);
+        --cp-panel: rgba(17, 25, 35, 0.88);
+        --cp-panel-strong: rgba(17, 25, 35, 0.98);
+        --cp-sheen: rgba(88, 216, 255, 0.08);
+        --cp-highlight: rgba(24, 200, 255, 0.2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--cp-bg);
+        color: var(--cp-text);
+        font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      html[data-skin="wing"] body {
+        background:
+          radial-gradient(circle at 12% 0%, rgba(24, 200, 255, 0.15), transparent 32%),
+          linear-gradient(135deg, #030506 0%, #071019 44%, #101820 100%);
+        font-family: "Bahnschrift", "Segoe UI", Aptos, Calibri, sans-serif;
+        letter-spacing: 0.01em;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        background: var(--cp-surface);
+        color: var(--cp-text);
+        cursor: pointer;
+        padding: 8px 12px;
+      }
+      html[data-skin="wing"] button {
+        border-radius: 6px;
+        background: linear-gradient(#1e2b37, #0c141c);
+        border-color: #344b5e;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #020406;
+        color: var(--cp-text-soft);
+        min-height: 42px;
+        text-transform: uppercase;
+      }
+      button.primary {
+        background: var(--cp-accent);
+        border-color: var(--cp-accent);
+        color: var(--cp-accent-fg);
+      }
+      html[data-skin="wing"] button.primary {
+        background: linear-gradient(#58dcff, #12a5d8);
+        border-color: #78e5ff;
+        box-shadow: 0 0 18px rgba(24, 200, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      button:hover {
+        border-color: var(--cp-border-strong);
+      }
+      button.primary:hover {
+        background: var(--cp-accent-hover);
+      }
+      button:disabled,
+      select:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        background: var(--cp-surface);
+        color: var(--cp-text);
+        padding: 8px 10px;
+      }
+      html[data-skin="wing"] input,
+      html[data-skin="wing"] select,
+      html[data-skin="wing"] textarea {
+        border-radius: 5px;
+        background: #050a0f;
+        border-color: #31475a;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+        color: #e8f7ff;
+      }
+      textarea {
+        min-height: 84px;
+        resize: vertical;
+      }
+      code,
+      pre {
+        font-family: Consolas, "Courier New", Courier, monospace;
+      }
+      pre {
+        overflow: auto;
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        background: var(--cp-surface-soft);
+        padding: 12px;
+        white-space: pre-wrap;
+      }
+      .app {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        height: 100vh;
+      }
+      header {
+        border-bottom: 1px solid var(--cp-border);
+        background: var(--cp-bg-elevated);
+        padding: 20px 24px;
+      }
+      html[data-skin="wing"] header {
+        background: linear-gradient(#14202b, #070d13);
+        border-bottom-color: #31475a;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      }
+      .header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+      header p {
+        margin: 6px 0 0;
+        color: var(--cp-text-muted);
+      }
+      .skin-toggle {
+        flex: 0 0 auto;
+      }
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        overflow: hidden;
+      }
+      html[data-skin="wing"] .lang-switch {
+        border-radius: 6px;
+        border-color: #344b5e;
+      }
+      .lang-switch button {
+        border: none;
+        border-radius: 0;
+        padding: 8px 12px;
+        min-width: 44px;
+        background: var(--cp-surface);
+        color: var(--cp-text-muted);
+      }
+      .lang-switch button.active {
+        background: var(--cp-accent);
+        color: var(--cp-accent-fg);
+      }
+      .icon-toggle {
+        flex: 0 0 auto;
+        line-height: 1;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 16px;
+        padding: 16px;
+      }
+      main.workspace {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .workspace .col {
+        min-width: 0;
+        height: 100%;
+        min-height: 0;
+      }
+      /* Sidebar scrolls as a whole. */
+      .workspace .col-sidebar {
+        flex: 0 0 var(--w-sidebar, 360px);
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      /* Cue list and editor keep their header/tabs fixed and scroll their body. */
+      .workspace .col-cuelist,
+      .workspace .col-editor {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .workspace .col-cuelist {
+        flex: 0 0 var(--w-cuelist, 380px);
+      }
+      .workspace .col-editor {
+        flex: 1 1 0;
+      }
+      .gutter {
+        flex: 0 0 12px;
+        align-self: stretch;
+        cursor: col-resize;
+        position: relative;
+        border-radius: 8px;
+        touch-action: none;
+      }
+      .gutter::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 4px;
+        height: 42px;
+        border-radius: 3px;
+        background: var(--cp-border-strong);
+        transition: background 0.15s, height 0.15s;
+      }
+      .gutter:hover::before,
+      .gutter.dragging::before {
+        background: var(--cp-accent);
+        height: 64px;
+      }
+      body.col-resizing {
+        cursor: col-resize;
+        user-select: none;
+      }
+      .panel,
+      .card {
+        border: 1px solid var(--cp-border);
+        border-radius: 16px;
+        background: var(--cp-surface);
+      }
+      html[data-skin="wing"] .panel,
+      html[data-skin="wing"] .card {
+        border-radius: 8px;
+        background: linear-gradient(180deg, rgba(20, 31, 42, 0.96), rgba(9, 15, 22, 0.96));
+        box-shadow: var(--cp-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      .panel {
+        padding: 16px;
+        align-self: start;
+      }
+      .card {
+        padding: 14px;
+      }
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .row > * {
+        flex: 1;
+      }
+      .label {
+        display: block;
+        color: var(--cp-text-muted);
+        font-size: 12px;
+        margin: 0 0 4px;
+      }
+      html[data-skin="wing"] .label,
+      html[data-skin="wing"] .small {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .status {
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        background: var(--cp-surface-soft);
+        color: var(--cp-text-muted);
+        padding: 10px;
+      }
+      .status.good {
+        border-color: var(--cp-success);
+        color: var(--cp-success);
+      }
+      .status.warn {
+        border-color: var(--cp-warning);
+        color: var(--cp-warning);
+      }
+      .status.bad {
+        border-color: var(--cp-danger);
+        color: var(--cp-danger);
+      }
+      .content {
+        display: grid;
+        grid-template-columns: minmax(300px, 420px) 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      #usersDialog,
+      #fxDialog {
+        border: 1px solid var(--cp-border);
+        border-radius: 0.75rem;
+        background: var(--cp-surface);
+        color: var(--cp-text);
+        padding: 0;
+        width: min(46rem, 92vw);
+      }
+      #usersDialog::backdrop,
+      #fxDialog::backdrop {
+        background: rgba(2, 6, 12, 0.62);
+      }
+      .fx-slot {
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        padding: 12px;
+      }
+      .fx-slot-head {
+        align-items: baseline;
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .fx-params {
+        display: grid;
+        gap: 2px 18px;
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        max-height: 40vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .fx-param {
+        align-items: baseline;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        padding: 4px 2px;
+      }
+      .fx-param:hover {
+        background: var(--cp-surface-soft);
+      }
+      .fx-param .fx-name {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .fx-param .fx-value {
+        color: var(--cp-text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .dialog-body {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+      .dialog-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .dialog-head h2 {
+        font-size: 1.05rem;
+        margin: 0;
+      }
+      .user-table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .user-table th,
+      .user-table td {
+        border-bottom: 1px solid var(--cp-border);
+        padding: 8px 6px;
+        text-align: left;
+        vertical-align: middle;
+      }
+      .user-table th {
+        color: var(--cp-text-muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .user-table td.actions {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .user-table button {
+        padding: 4px 10px;
+      }
+      .pill {
+        border: 1px solid var(--cp-border);
+        border-radius: 999px;
+        color: var(--cp-text-muted);
+        display: inline-block;
+        font-size: 11px;
+        padding: 2px 8px;
+      }
+      .pill.admin {
+        border-color: var(--cp-accent);
+        color: var(--cp-accent);
+      }
+      button.danger {
+        border-color: var(--cp-danger);
+        color: var(--cp-danger);
+      }
+      button.danger:hover {
+        background: var(--cp-danger);
+        color: var(--cp-accent-fg);
+      }
+      .add-user-grid {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 2fr 1.5fr auto auto;
+        align-items: end;
+      }
+      @media (max-width: 640px) {
+        .add-user-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .cue-list {
+        display: grid;
+        gap: 8px;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      #editor {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .cue-toolbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .run-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .run-actions button {
+        min-width: 0;
+        padding-left: 6px;
+        padding-right: 6px;
+        font-size: 12px;
+        letter-spacing: 0;
+      }
+      .cuelist-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .cuelist-heading {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        min-width: 0;
+      }
+      .cuelist-heading h2 {
+        margin: 0;
+      }
+      .plan-date {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #exportSongs {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      .cue-button {
+        text-align: left;
+        padding: 12px;
+      }
+      .cue-button.active {
+        border-color: var(--cp-accent);
+        background: var(--cp-accent-soft);
+      }
+      html[data-skin="wing"] .cue-button.active,
+      html[data-skin="wing"] .tab.active {
+        background: linear-gradient(180deg, rgba(24, 200, 255, 0.27), rgba(24, 200, 255, 0.09));
+        box-shadow: 0 0 16px rgba(24, 200, 255, 0.22), inset 4px 0 0 var(--cp-accent);
+      }
+      .cue-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .cue-row > .cue-button {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .cue-arrows {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 0 0 auto;
+      }
+      html .cue-arrow,
+      html[data-skin="wing"] .cue-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        width: 44px;
+        height: auto;
+        min-height: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        box-shadow: none;
+        text-transform: none;
+        cursor: pointer;
+      }
+      .cue-arrow svg {
+        width: 36px;
+        height: 26px;
+        display: block;
+      }
+      .cue-arrow svg path {
+        stroke: #111827;
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+      }
+      .cue-arrow.pull svg {
+        transform: scaleX(-1);
+      }
+      .cue-arrow.pull svg path {
+        fill: #2fa845;
+      }
+      .cue-arrow.send svg path {
+        fill: #d62222;
+      }
+      .cue-arrow:hover:not(:disabled) svg {
+        filter: brightness(1.12);
+      }
+      .cue-arrow:active:not(:disabled) svg {
+        transform: translateY(1px);
+      }
+      .cue-arrow.pull:active:not(:disabled) svg {
+        transform: scaleX(-1) translateY(1px);
+      }
+      .cue-arrow:disabled {
+        cursor: not-allowed;
+      }
+      .cue-arrow:disabled svg path {
+        fill: #9aa4b0;
+        stroke: #6b7280;
+      }
+      .cue-title {
+        font-weight: 600;
+      }
+      .muted {
+        color: var(--cp-text-muted);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .tab.active {
+        border-color: var(--cp-accent);
+        background: var(--cp-accent-soft);
+      }
+      html[data-skin="wing"] .tabs {
+        background: #050a0f;
+        border: 1px solid #263746;
+        border-radius: 8px;
+        padding: 6px;
+      }
+      .capture-row {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: start;
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        padding: 10px;
+      }
+      .capture-row input {
+        width: auto;
+      }
+      .capture-builder {
+        border: 1px solid var(--cp-border);
+        border-radius: 16px;
+        background: var(--cp-surface-soft);
+        padding: 12px;
+      }
+      .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .check-option {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        background: var(--cp-surface);
+        padding: 8px;
+      }
+      .check-option input {
+        width: auto;
+      }
+      .wing-item-group {
+        display: grid;
+        gap: 8px;
+      }
+      .wing-item-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .wing-item-button {
+        min-width: 52px;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .wing-item-button.selected {
+        border-color: var(--cp-accent);
+        background: var(--cp-accent);
+        color: var(--cp-accent-fg);
+      }
+      html[data-skin="wing"] .wing-item-button.selected {
+        background: linear-gradient(#58dcff, #12a5d8);
+        border-color: #78e5ff;
+        box-shadow: 0 0 14px rgba(24, 200, 255, 0.28);
+        color: #031017;
+      }
+      .advanced-box {
+        border-top: 1px solid var(--cp-border);
+        padding-top: 12px;
+      }
+      .commands {
+        display: grid;
+        gap: 8px;
+      }
+      .command {
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        padding: 10px;
+        background: var(--cp-surface-soft);
+      }
+      .command-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+      .mute-toggle {
+        min-width: 92px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+      html .mute-toggle.muted {
+        background: #d62222;
+        border-color: #d62222;
+        color: #fff;
+      }
+      html .mute-toggle.unmuted {
+        background: var(--cp-surface);
+        border-color: var(--cp-border-strong);
+        color: var(--cp-text);
+      }
+      .mute-toggle:hover {
+        filter: brightness(1.08);
+      }
+      .matrix {
+        display: grid;
+        gap: 8px;
+        overflow-x: auto;
+      }
+      .matrix-row,
+      .matrix-head {
+        display: grid;
+        grid-template-columns: minmax(160px, 1.2fr) minmax(360px, 1.8fr) minmax(260px, 1fr);
+        gap: 12px;
+        align-items: start;
+        min-width: 820px;
+      }
+      .matrix-head {
+        color: var(--cp-text-muted);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 10px;
+      }
+      .matrix-row {
+        border: 1px solid var(--cp-border);
+        border-radius: 0.625rem;
+        background: var(--cp-surface-soft);
+        padding: 10px;
+      }
+      .matrix-row.active {
+        border-color: var(--cp-accent);
+        background: var(--cp-accent-soft);
+      }
+      .parameter-switches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .parameter-switch {
+        flex: 0 0 auto;
+        min-width: 76px;
+        padding: 7px 8px;
+        font-size: 12px;
+      }
+      .parameter-switch.on {
+        border-color: var(--cp-success);
+        background: color-mix(in srgb, var(--cp-success) 16%, var(--cp-surface));
+        color: var(--cp-success);
+      }
+      .parameter-switch.off {
+        opacity: 0.72;
+      }
+      .parameter-switch.empty {
+        border-style: dashed;
+        opacity: 0.42;
+      }
+      .matrix-notes {
+        align-self: stretch;
+        height: 100%;
+        min-height: 96px;
+        resize: vertical;
+      }
+      html[data-skin="wing"] .matrix-row {
+        border-radius: 6px;
+        background: linear-gradient(180deg, rgba(11, 20, 29, 0.98), rgba(5, 10, 15, 0.98));
+      }
+      html[data-skin="wing"] .parameter-switch.on {
+        border-color: #50ff8f;
+        background: linear-gradient(#43ff87, #15a94f);
+        box-shadow: 0 0 18px rgba(80, 255, 143, 0.28);
+        color: #031006;
+      }
+      html[data-skin="wing"] .parameter-switch.off {
+        background: linear-gradient(#1a2630, #080d12);
+        color: #6f8999;
+      }
+      @media (max-width: 980px) {
+        .header-row {
+          align-items: start;
+          flex-direction: column;
+        }
+        .app {
+          height: auto;
+          min-height: 100vh;
+        }
+        main,
+        .content {
+          grid-template-columns: 1fr;
+        }
+        main.workspace {
+          flex-direction: column;
+          height: auto;
+          overflow: visible;
+        }
+        .workspace .col,
+        .workspace .col-sidebar,
+        .workspace .col-cuelist,
+        .workspace .col-editor {
+          flex: 1 1 auto;
+          height: auto;
+          overflow: visible;
+          display: block;
+        }
+        .cue-list,
+        #editor {
+          overflow: visible;
+        }
+        .gutter {
+          display: none;
+        }
+        .cue-list {
+          max-height: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="header-row">
+          <div>
+            <h1 data-i18n="app.title">FOH Service Planner</h1>
+            <p data-i18n="app.subtitle">Pull the Sunday order from Planning Center, prepare cue notes, capture WING settings, then send saved settings back when needed.</p>
+          </div>
+          <div class="header-controls">
+            <span id="signedInAs" class="pill" hidden></span>
+            <button id="manageUsers" type="button" data-i18n="btn.manageUsers" hidden>Users</button>
+            <div class="lang-switch" role="group" aria-label="Language">
+              <button id="langEn" type="button" data-lang="en">EN</button>
+              <button id="langNl" type="button" data-lang="nl">NL</button>
+            </div>
+            <button id="themeToggle" class="icon-toggle" type="button" title="Toggle light/dark" aria-label="Toggle light/dark">🌙</button>
+            <button id="skinToggle" class="skin-toggle" type="button">WING Touch Look</button>
+          </div>
+        </div>
+      </header>
+      <main class="workspace">
+        <aside class="panel stack col col-sidebar">
+          <div id="status" class="status" data-i18n="status.checking">Checking local server configuration...</div>
+          <button id="connectPlanningCenter" type="button" data-i18n="btn.connectPlanningCenter" hidden>Connect Planning Center</button>
+          <button id="disconnectPlanningCenter" type="button" data-i18n="btn.disconnectPlanningCenter" hidden>Disconnect Planning Center</button>
+
+          <div>
+            <label class="label" for="serviceTypes" data-i18n="label.serviceType">Service type</label>
+            <select id="serviceTypes"></select>
+          </div>
+
+          <div>
+            <label class="label" for="plans" data-i18n="label.plan">Plan</label>
+            <select id="plans"></select>
+          </div>
+
+          <button id="loadPlan" class="primary" data-i18n="btn.loadCueList">Load cue list</button>
+
+          <div>
+            <label class="label" for="runs" data-i18n="label.savedRuns">Saved runs</label>
+            <select id="runs"></select>
+          </div>
+          <div class="run-actions">
+            <button id="saveRun" data-i18n="btn.saveRun">Save run</button>
+            <button id="loadRun" data-i18n="btn.loadRun">Load run</button>
+            <button id="refreshRuns" data-i18n="btn.refreshRun">Refresh run</button>
+          </div>
+
+          <div class="status">
+            <div class="small" data-i18n="label.wingTarget">WING target</div>
+            <div><strong id="wingTarget" data-i18n="wing.notConfigured">Not configured</strong></div>
+          </div>
+
+          <div class="stack">
+            <div>
+              <label class="label" for="wingHost" data-i18n="label.overrideIp">Override WING IP</label>
+              <input id="wingHost" placeholder="192.168.1.64">
+            </div>
+            <div>
+              <label class="label" for="wingPort" data-i18n="label.port">Port</label>
+              <input id="wingPort" placeholder="2223">
+            </div>
+          </div>
+
+          <div id="message" class="status" data-i18n="msg.ready">Ready.</div>
+        </aside>
+
+        <div class="gutter" data-gutter="sidebar" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+        <div class="panel col col-cuelist">
+          <div class="cuelist-header">
+            <div class="cuelist-heading">
+              <h2 data-i18n="heading.cueList">Cue list</h2>
+              <span id="planSummary" class="plan-date muted" data-i18n="summary.loadToBegin">Load a Planning Center plan to begin.</span>
+            </div>
+            <button id="exportSongs" data-i18n="btn.exportSongs" data-i18n-title="btn.exportSongs.title" title="Export the song titles from this cue list as a plain .txt file">Export songs .txt</button>
+          </div>
+          <div class="cue-toolbar">
+            <button id="addCue" data-i18n="btn.addCue">Add cue</button>
+            <button id="duplicateCue" data-i18n="btn.duplicate">Duplicate</button>
+            <button id="moveCueUp" data-i18n="btn.moveUp">Move up</button>
+            <button id="moveCueDown" data-i18n="btn.moveDown">Move down</button>
+            <button id="removeCue" data-i18n="btn.removeCue">Remove cue</button>
+          </div>
+          <div id="cueList" class="cue-list"></div>
+        </div>
+
+        <div class="gutter" data-gutter="cuelist" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+        <div class="panel col col-editor">
+          <div class="tabs">
+            <button class="tab active" data-tab="edit" data-i18n="tab.edit">Cue editor</button>
+            <button class="tab" data-tab="capture" data-i18n="tab.capture">Pull from WING</button>
+            <button class="tab" data-tab="matrix" data-i18n="tab.matrix">Cue matrix</button>
+            <button class="tab" data-tab="markdown" data-i18n="tab.markdown">Worksheet preview</button>
+          </div>
+          <div id="editor"></div>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="fxDialog">
+      <form method="dialog" class="dialog-body">
+        <div class="dialog-head">
+          <h2 id="fxDialogTitle" data-i18n="fx.title">Choose FX parameters</h2>
+          <button id="closeFx" value="cancel" data-i18n="btn.cancel">Cancel</button>
+        </div>
+        <div id="fxMessage" class="status" hidden></div>
+        <div id="fxSlots" class="stack"></div>
+        <div class="row" style="justify-content: flex-end">
+          <button id="fxCaptureSelected" type="button" class="primary" data-i18n="fx.captureSelected">Capture selected</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="usersDialog">
+      <form method="dialog" class="dialog-body">
+        <div class="dialog-head">
+          <h2 data-i18n="users.title">Who can use this app</h2>
+          <button id="closeUsers" value="close" data-i18n="btn.close">Close</button>
+        </div>
+        <div id="usersMessage" class="status" hidden></div>
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th data-i18n="users.colUser">User</th>
+              <th data-i18n="users.colRole">Role</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+        <div>
+          <label class="label" for="newUserEmail" data-i18n="users.addHeading">Give someone access</label>
+          <div class="add-user-grid">
+            <input id="newUserEmail" type="email" data-i18n-ph="users.emailPlaceholder" placeholder="name@example.com">
+            <input id="newUserName" type="text" data-i18n-ph="users.namePlaceholder" placeholder="Display name (optional)">
+            <select id="newUserRole">
+              <option value="user" data-i18n="users.roleUser">User</option>
+              <option value="admin" data-i18n="users.roleAdmin">Administrator</option>
+            </select>
+            <button id="addUser" type="button" class="primary" data-i18n="btn.addUser">Add</button>
+          </div>
+          <p class="small" data-i18n="users.guestHint">External people must already have a guest account in the directory before they can sign in.</p>
+        </div>
+      </form>
+    </dialog>
+
+    <script>
+      const I18N = {
+        en: {
+          "app.title": "FOH Service Planner",
+          "app.subtitle": "Pull the Sunday order from Planning Center, prepare cue notes, capture WING settings, then send saved settings back when needed.",
+          "skin.toWing": "WING Touch Look",
+          "skin.toStandard": "Standard Look",
+          "theme.title": "Toggle light/dark",
+          "status.checking": "Checking local server configuration...",
+          "label.serviceType": "Service type",
+          "label.plan": "Plan",
+          "btn.loadCueList": "Load cue list",
+          "label.savedRuns": "Saved runs",
+          "btn.saveRun": "Save run",
+          "btn.loadRun": "Load run",
+          "btn.refreshRun": "Refresh run",
+          "label.wingTarget": "WING target",
+          "wing.notConfigured": "Not configured",
+          "label.overrideIp": "Override WING IP",
+          "label.port": "Port",
+          "msg.ready": "Ready.",
+          "heading.cueList": "Cue list",
+          "summary.loadToBegin": "Load a Planning Center plan to begin.",
+          "btn.exportSongs": "Export songs .txt",
+          "btn.exportSongs.title": "Export the song titles from this cue list as a plain .txt file",
+          "btn.addCue": "Add cue",
+          "btn.duplicate": "Duplicate",
+          "btn.moveUp": "Move up",
+          "btn.moveDown": "Move down",
+          "btn.removeCue": "Remove cue",
+          "tab.edit": "Cue editor",
+          "tab.capture": "Pull from WING",
+          "tab.matrix": "Cue matrix",
+          "tab.markdown": "Worksheet preview",
+          "edit.selectToEdit": "Select a cue to edit.",
+          "label.cueTitle": "Cue title",
+          "label.cueType": "Cue type",
+          "label.servicePosition": "Service position",
+          "label.lengthSeconds": "Length in seconds",
+          "label.leadVocal": "Lead vocal",
+          "label.backingVocals": "Backing vocals",
+          "label.key": "Key",
+          "label.arrangement": "Arrangement",
+          "label.volume": "Volume",
+          "label.pan": "Pan",
+          "label.delay": "Delay",
+          "label.reverb": "Reverb",
+          "label.manualNotes": "Manual notes",
+          "ph.manualNotes": "Your own notes; preserved when reloading this cue from Planning Center",
+          "label.other": "Other",
+          "heading.pcNotes": "Planning Center notes",
+          "note.default": "Note",
+          "edit.noItemNotes": "No item notes.",
+          "untitled": "(untitled)",
+          "capture.selectCueFirst": "Select a cue before pulling WING settings.",
+          "capture.heading": "Pull WING settings for cue {n}",
+          "capture.intro": "Select WING items and parameters here, then use the green \u25C0 pull arrow on a cue in the list to pull and store their current values on that cue. The red \u25B6 send arrow sends a cue's saved settings to the WING.",
+          "capture.chooseWhat": "Choose what to pull",
+          "label.labelPrefix": "Label prefix",
+          "capture.wingItems": "WING items",
+          "capture.wingItemsHint": "Tap one or more items. Channel, aux, and bus items use fader/pan/mute. FX items use delay/decay parameters.",
+          "capture.savedSettings": "Saved WING settings for this cue",
+          "capture.noneSaved": "No WING settings stored on this cue yet.",
+          "btn.remove": "Remove",
+          "mute.muted": "MUTED",
+          "mute.unmuted": "UNMUTED",
+          "mute.toggleTitle": "Click to switch this cue's intent between muting and unmuting the channel",
+          "detail.willSend": "will send",
+          "detail.wontSend": "won't send",
+          "opt.fader": "Main fader",
+          "opt.pan": "Pan",
+          "opt.mute": "Mute",
+          "fx.title": "Choose FX parameters",
+          "fx.empty": "empty",
+          "fx.emptySlot": "No effect is loaded in this slot.",
+          "fx.captureSelected": "Capture selected",
+          "fx.selectAtLeastOne": "Select at least one parameter first.",
+          "fx.cancelled": "FX capture cancelled.",
+          "fx.reading": "Reading FX slots from the WING...",
+          "btn.cancel": "Cancel",
+          "group.channels": "Channels",
+          "group.aux": "Aux",
+          "group.bus": "Bus",
+          "group.fx": "FX",
+          "matrix.loadFirst": "Load a plan first.",
+          "heading.cueMatrix": "Cue matrix",
+          "matrix.intro": "Toggle each saved parameter ON/OFF for sending. Empty dashed buttons have no saved WING command yet.",
+          "matrix.colCue": "Cue",
+          "matrix.colSend": "Send parameters",
+          "matrix.colNotes": "Manual notes",
+          "matrix.switchTitleHas": "{n} saved command(s); click to switch send {state}",
+          "matrix.switchTitleEmpty": "No saved WING command for this parameter yet",
+          "on": "ON",
+          "off": "OFF",
+          "cue.selectedCue": "selected cue",
+          "cue.thisCue": "this cue",
+          "err.requestFailed": "Request failed.",
+          "err.selectWingItem": "Select at least one WING item first.",
+          "err.selectParam": "Select at least one parameter (fader, pan, mute, ...) first.",
+          "err.paramsDontApply": "The selected parameters do not apply to the selected WING item buttons.",
+          "err.cueNotFound": "Cue was not found.",
+          "msg.pulling": "Pulling {n} WING setting(s) for {cue}...",
+          "msg.stored": "Stored {n} WING setting(s) on {cue}.{failed}",
+          "msg.failedSuffix": " {n} failed: {list}",
+          "msg.noEnabledSettings": "No enabled WING settings are stored for that cue.",
+          "msg.sending": "Sending {n} WING setting(s) for {cue}...",
+          "msg.sentWithFail": "Sent {n} setting(s) for {cue}; {f} failed: {list}",
+          "msg.sentOk": "Sent {n} WING setting(s) via UDP for {cue}.",
+          "msg.loadingPlan": "Loading Planning Center plan...",
+          "err.selectServiceType": "Select a service type first.",
+          "err.noPlans": "No plans are available for the selected service type.",
+          "msg.cueListLoaded": "Cue list loaded.",
+          "err.loadBeforeExport": "Load a plan before exporting songs.",
+          "msg.noSongs": "No song cues to export in this plan.",
+          "msg.exported": "Exported {n} song title(s) to {file}.",
+          "err.loadBeforeSave": "Load a plan before saving.",
+          "msg.saved": "Saved {path}",
+          "msg.runsRefreshed": "Saved runs refreshed.",
+          "err.noRunSelected": "No saved run is selected.",
+          "msg.loadingRun": "Loading saved run...",
+          "err.runUnreadable": "That saved run could not be read.",
+          "msg.loadedRun": "Loaded saved run \"{name}\".",
+          "err.loadBeforeAddCue": "Load a plan before adding cues.",
+          "msg.addedCue": "Added a manual cue.",
+          "err.selectToDuplicate": "Select a cue to duplicate.",
+          "msg.duplicated": "Duplicated the selected cue.",
+          "err.selectToRemove": "Select a cue to remove.",
+          "msg.removed": "Removed the selected cue from this working list.",
+          "msg.muteSet": "{label} set to {state} for this cue.",
+          "err.noSavedCommand": "No saved WING command exists for that parameter yet.",
+          "msg.paramSend": "{label} send {state}.",
+          "status.pcConfigured": "Planning Center is configured.",
+          "status.pcMissing": "Planning Center credentials are missing in .env.",
+          "status.pcConnect": "Connect your church's Planning Center account.",
+          "status.pcAppMissing": "The Planning Center app registration is not configured.",
+          "status.pcConnected": "Connected to {organization}.",
+          "btn.connectPlanningCenter": "Connect Planning Center",
+          "btn.disconnectPlanningCenter": "Disconnect Planning Center",
+          "confirm.disconnectPlanningCenter": "Disconnect Planning Center? Unsaved changes in this window will be lost.",
+          "wing.setIp": "Set WING_IP in .env or override below",
+          "runs.none": "No saved runs yet",
+          "runs.cueCount": "{n} cue(s)",
+          "btn.manageUsers": "Users",
+          "btn.close": "Close",
+          "btn.addUser": "Add",
+          "btn.remove": "Remove",
+          "users.title": "Who can use this app",
+          "users.colUser": "User",
+          "users.colRole": "Role",
+          "users.roleUser": "User",
+          "users.roleAdmin": "Administrator",
+          "users.roleRoot": "Owner",
+          "users.addHeading": "Give someone access",
+          "users.emailPlaceholder": "name@example.com",
+          "users.namePlaceholder": "Display name (optional)",
+          "users.guestHint": "External people must already have a guest account in the directory before they can sign in.",
+          "users.makeAdmin": "Make administrator",
+          "users.makeUser": "Make normal user",
+          "users.confirmRemove": "Remove access for {email}?",
+          "users.added": "{email} now has access.",
+          "users.removed": "Access removed for {email}.",
+          "users.roleChanged": "Role updated for {email}.",
+          "users.emailRequired": "Enter an email address first.",
+          "users.rootHint": "Configured in Azure, cannot be changed here.",
+          "users.signedInAs": "Signed in as {email}"
+        },
+        nl: {
+          "app.title": "FOH Service Planner",
+          "app.subtitle": "Haal de zondagsvolgorde op uit Planning Center, bereid cue-notities voor, leg WING-instellingen vast en stuur opgeslagen instellingen terug wanneer nodig.",
+          "skin.toWing": "WING Touch-weergave",
+          "skin.toStandard": "Standaardweergave",
+          "theme.title": "Licht/donker wisselen",
+          "status.checking": "Lokale serverconfiguratie controleren...",
+          "label.serviceType": "Diensttype",
+          "label.plan": "Plan",
+          "btn.loadCueList": "Cuelijst laden",
+          "label.savedRuns": "Opgeslagen runs",
+          "btn.saveRun": "Run opslaan",
+          "btn.loadRun": "Run laden",
+          "btn.refreshRun": "Runs vernieuwen",
+          "label.wingTarget": "WING-doel",
+          "wing.notConfigured": "Niet geconfigureerd",
+          "label.overrideIp": "WING-IP overschrijven",
+          "label.port": "Poort",
+          "msg.ready": "Gereed.",
+          "heading.cueList": "Cuelijst",
+          "summary.loadToBegin": "Laad een Planning Center-plan om te beginnen.",
+          "btn.exportSongs": "Nummers exporteren .txt",
+          "btn.exportSongs.title": "Exporteer de nummertitels uit deze cuelijst als een .txt-bestand",
+          "btn.addCue": "Cue toevoegen",
+          "btn.duplicate": "Dupliceren",
+          "btn.moveUp": "Omhoog",
+          "btn.moveDown": "Omlaag",
+          "btn.removeCue": "Cue verwijderen",
+          "tab.edit": "Cue-editor",
+          "tab.capture": "Ophalen uit WING",
+          "tab.matrix": "Cue-matrix",
+          "tab.markdown": "Werkbladvoorbeeld",
+          "edit.selectToEdit": "Selecteer een cue om te bewerken.",
+          "label.cueTitle": "Cue-titel",
+          "label.cueType": "Cue-type",
+          "label.servicePosition": "Positie in dienst",
+          "label.lengthSeconds": "Lengte in seconden",
+          "label.leadVocal": "Leadzang",
+          "label.backingVocals": "Achtergrondzang",
+          "label.key": "Toonsoort",
+          "label.arrangement": "Arrangement",
+          "label.volume": "Volume",
+          "label.pan": "Pan",
+          "label.delay": "Delay",
+          "label.reverb": "Galm",
+          "label.manualNotes": "Handmatige notities",
+          "ph.manualNotes": "Je eigen notities; blijven behouden bij het herladen van deze cue uit Planning Center",
+          "label.other": "Overig",
+          "heading.pcNotes": "Planning Center-notities",
+          "note.default": "Notitie",
+          "edit.noItemNotes": "Geen itemnotities.",
+          "untitled": "(zonder titel)",
+          "capture.selectCueFirst": "Selecteer een cue voordat je WING-instellingen ophaalt.",
+          "capture.heading": "WING-instellingen ophalen voor cue {n}",
+          "capture.intro": "Selecteer hier WING-items en parameters en gebruik dan de groene \u25C0 ophaalpijl bij een cue in de lijst om hun huidige waarden op te halen en op te slaan. De rode \u25B6 verzendpijl stuurt de opgeslagen instellingen van een cue naar de WING.",
+          "capture.chooseWhat": "Kies wat je wilt ophalen",
+          "label.labelPrefix": "Labelvoorvoegsel",
+          "capture.wingItems": "WING-items",
+          "capture.wingItemsHint": "Tik op één of meer items. Kanaal-, aux- en bus-items gebruiken fader/pan/demping. FX-items gebruiken delay/decay-parameters.",
+          "capture.savedSettings": "Opgeslagen WING-instellingen voor deze cue",
+          "capture.noneSaved": "Nog geen WING-instellingen opgeslagen op deze cue.",
+          "btn.remove": "Verwijderen",
+          "mute.muted": "GEDEMPT",
+          "mute.unmuted": "NIET GEDEMPT",
+          "mute.toggleTitle": "Klik om te wisselen tussen dempen en dempen opheffen voor dit kanaal in deze cue",
+          "detail.willSend": "wordt verzonden",
+          "detail.wontSend": "wordt niet verzonden",
+          "opt.fader": "Hoofdfader",
+          "opt.pan": "Pan",
+          "opt.mute": "Demping",
+          "fx.title": "Kies FX-parameters",
+          "fx.empty": "leeg",
+          "fx.emptySlot": "In dit slot is geen effect geladen.",
+          "fx.captureSelected": "Selectie vastleggen",
+          "fx.selectAtLeastOne": "Selecteer eerst minstens een parameter.",
+          "fx.cancelled": "FX-opname geannuleerd.",
+          "fx.reading": "FX-slots worden uitgelezen van de WING...",
+          "btn.cancel": "Annuleren",
+          "group.channels": "Kanalen",
+          "group.aux": "Aux",
+          "group.bus": "Bus",
+          "group.fx": "FX",
+          "matrix.loadFirst": "Laad eerst een plan.",
+          "heading.cueMatrix": "Cue-matrix",
+          "matrix.intro": "Schakel elke opgeslagen parameter AAN/UIT voor verzenden. Lege streepjesknoppen hebben nog geen opgeslagen WING-commando.",
+          "matrix.colCue": "Cue",
+          "matrix.colSend": "Verzendparameters",
+          "matrix.colNotes": "Handmatige notities",
+          "matrix.switchTitleHas": "{n} opgeslagen commando('s); klik om verzenden {state} te zetten",
+          "matrix.switchTitleEmpty": "Nog geen opgeslagen WING-commando voor deze parameter",
+          "on": "AAN",
+          "off": "UIT",
+          "cue.selectedCue": "geselecteerde cue",
+          "cue.thisCue": "deze cue",
+          "err.requestFailed": "Verzoek mislukt.",
+          "err.selectWingItem": "Selecteer eerst minstens één WING-item.",
+          "err.selectParam": "Selecteer eerst minstens één parameter (fader, pan, demping, ...).",
+          "err.paramsDontApply": "De geselecteerde parameters gelden niet voor de geselecteerde WING-itemknoppen.",
+          "err.cueNotFound": "Cue niet gevonden.",
+          "msg.pulling": "{n} WING-instelling(en) ophalen voor {cue}...",
+          "msg.stored": "{n} WING-instelling(en) opgeslagen op {cue}.{failed}",
+          "msg.failedSuffix": " {n} mislukt: {list}",
+          "msg.noEnabledSettings": "Er zijn geen ingeschakelde WING-instellingen opgeslagen voor die cue.",
+          "msg.sending": "{n} WING-instelling(en) verzenden voor {cue}...",
+          "msg.sentWithFail": "{n} instelling(en) verzonden voor {cue}; {f} mislukt: {list}",
+          "msg.sentOk": "{n} WING-instelling(en) via UDP verzonden voor {cue}.",
+          "msg.loadingPlan": "Planning Center-plan laden...",
+          "err.selectServiceType": "Selecteer eerst een diensttype.",
+          "err.noPlans": "Er zijn geen plannen beschikbaar voor het geselecteerde diensttype.",
+          "msg.cueListLoaded": "Cuelijst geladen.",
+          "err.loadBeforeExport": "Laad een plan voordat je nummers exporteert.",
+          "msg.noSongs": "Geen nummer-cues om te exporteren in dit plan.",
+          "msg.exported": "{n} nummertitel(s) geëxporteerd naar {file}.",
+          "err.loadBeforeSave": "Laad een plan voordat je opslaat.",
+          "msg.saved": "Opgeslagen {path}",
+          "msg.runsRefreshed": "Opgeslagen runs vernieuwd.",
+          "err.noRunSelected": "Er is geen opgeslagen run geselecteerd.",
+          "msg.loadingRun": "Opgeslagen run laden...",
+          "err.runUnreadable": "Die opgeslagen run kon niet worden gelezen.",
+          "msg.loadedRun": "Opgeslagen run \"{name}\" geladen.",
+          "err.loadBeforeAddCue": "Laad een plan voordat je cues toevoegt.",
+          "msg.addedCue": "Handmatige cue toegevoegd.",
+          "err.selectToDuplicate": "Selecteer een cue om te dupliceren.",
+          "msg.duplicated": "Geselecteerde cue gedupliceerd.",
+          "err.selectToRemove": "Selecteer een cue om te verwijderen.",
+          "msg.removed": "Geselecteerde cue uit deze werklijst verwijderd.",
+          "msg.muteSet": "{label} op {state} gezet voor deze cue.",
+          "err.noSavedCommand": "Er bestaat nog geen opgeslagen WING-commando voor die parameter.",
+          "msg.paramSend": "{label} verzenden {state}.",
+          "status.pcConfigured": "Planning Center is geconfigureerd.",
+          "status.pcMissing": "Planning Center-inloggegevens ontbreken in .env.",
+          "status.pcConnect": "Koppel het Planning Center-account van je kerk.",
+          "status.pcAppMissing": "De Planning Center-appregistratie is niet ingesteld.",
+          "status.pcConnected": "Verbonden met {organization}.",
+          "btn.connectPlanningCenter": "Planning Center koppelen",
+          "btn.disconnectPlanningCenter": "Planning Center ontkoppelen",
+          "confirm.disconnectPlanningCenter": "Planning Center ontkoppelen? Niet-opgeslagen wijzigingen in dit venster gaan verloren.",
+          "wing.setIp": "Stel WING_IP in .env in of overschrijf hieronder",
+          "runs.none": "Nog geen opgeslagen runs",
+          "runs.cueCount": "{n} cue(s)",
+          "btn.manageUsers": "Gebruikers",
+          "btn.close": "Sluiten",
+          "btn.addUser": "Toevoegen",
+          "btn.remove": "Verwijderen",
+          "users.title": "Wie deze app mag gebruiken",
+          "users.colUser": "Gebruiker",
+          "users.colRole": "Rol",
+          "users.roleUser": "Gebruiker",
+          "users.roleAdmin": "Beheerder",
+          "users.roleRoot": "Eigenaar",
+          "users.addHeading": "Iemand toegang geven",
+          "users.emailPlaceholder": "naam@voorbeeld.nl",
+          "users.namePlaceholder": "Weergavenaam (optioneel)",
+          "users.guestHint": "Externe personen moeten al een gastaccount in de directory hebben voordat ze kunnen inloggen.",
+          "users.makeAdmin": "Beheerder maken",
+          "users.makeUser": "Gewone gebruiker maken",
+          "users.confirmRemove": "Toegang van {email} verwijderen?",
+          "users.added": "{email} heeft nu toegang.",
+          "users.removed": "Toegang verwijderd voor {email}.",
+          "users.roleChanged": "Rol bijgewerkt voor {email}.",
+          "users.emailRequired": "Voer eerst een e-mailadres in.",
+          "users.rootHint": "Ingesteld in Azure, hier niet te wijzigen.",
+          "users.signedInAs": "Ingelogd als {email}"
+        }
+      };
+
+      function t(key, params) {
+        const lang = (state && state.lang) || "en";
+        let str = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+        if (params) {
+          for (const [k, v] of Object.entries(params)) {
+            str = str.replaceAll(`{${k}}`, String(v));
+          }
+        }
+        return str;
+      }
+
+      const state = {
+        status: null,
+        me: null,
+        users: [],
+        lang: localStorage.getItem("fohUiLang") || "en",
+        serviceTypes: [],
+        plans: [],
+        runs: [],
+        plan: null,
+        selectedCueIndex: 0,
+        tab: "edit",
+        captures: [],
+        captureAddressText: "",
+        fxSlots: [],
+        fxResolve: null,
+        selectedWingItems: new Set(["ch:1"]),
+        selectedQuickParams: new Set(["fader", "pan"])
+      };
+
+      const els = {
+        status: document.querySelector("#status"),
+        connectPlanningCenter: document.querySelector("#connectPlanningCenter"),
+        disconnectPlanningCenter: document.querySelector("#disconnectPlanningCenter"),
+        serviceTypes: document.querySelector("#serviceTypes"),
+        plans: document.querySelector("#plans"),
+        loadPlan: document.querySelector("#loadPlan"),
+        saveRun: document.querySelector("#saveRun"),
+        runs: document.querySelector("#runs"),
+        loadRun: document.querySelector("#loadRun"),
+        refreshRuns: document.querySelector("#refreshRuns"),
+        addCue: document.querySelector("#addCue"),
+        duplicateCue: document.querySelector("#duplicateCue"),
+        moveCueUp: document.querySelector("#moveCueUp"),
+        moveCueDown: document.querySelector("#moveCueDown"),
+        removeCue: document.querySelector("#removeCue"),
+        exportSongs: document.querySelector("#exportSongs"),
+        wingTarget: document.querySelector("#wingTarget"),
+        wingHost: document.querySelector("#wingHost"),
+        wingPort: document.querySelector("#wingPort"),
+        skinToggle: document.querySelector("#skinToggle"),
+        themeToggle: document.querySelector("#themeToggle"),
+        langEn: document.querySelector("#langEn"),
+        langNl: document.querySelector("#langNl"),
+        message: document.querySelector("#message"),
+        planSummary: document.querySelector("#planSummary"),
+        cueList: document.querySelector("#cueList"),
+        editor: document.querySelector("#editor"),
+        manageUsers: document.querySelector("#manageUsers"),
+        signedInAs: document.querySelector("#signedInAs"),
+        fxDialog: document.querySelector("#fxDialog"),
+        fxDialogTitle: document.querySelector("#fxDialogTitle"),
+        fxSlots: document.querySelector("#fxSlots"),
+        fxMessage: document.querySelector("#fxMessage"),
+        fxCaptureSelected: document.querySelector("#fxCaptureSelected"),
+        closeFx: document.querySelector("#closeFx"),
+        usersDialog: document.querySelector("#usersDialog"),
+        usersBody: document.querySelector("#usersBody"),
+        usersMessage: document.querySelector("#usersMessage"),
+        newUserEmail: document.querySelector("#newUserEmail"),
+        newUserName: document.querySelector("#newUserName"),
+        newUserRole: document.querySelector("#newUserRole"),
+        addUser: document.querySelector("#addUser")
+      };
+
+      function setMessage(text, kind = "") {
+        els.message.className = `status ${kind}`.trim();
+        els.message.textContent = text;
+      }
+
+      function setUiSkin(skin) {
+        document.documentElement.setAttribute("data-skin", skin);
+        localStorage.setItem("fohUiSkin", skin);
+        els.skinToggle.textContent = skin === "wing" ? t("skin.toStandard") : t("skin.toWing");
+        els.skinToggle.classList.toggle("primary", skin === "wing");
+      }
+
+      function setTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("fohUiTheme", theme);
+        els.themeToggle.textContent = theme === "dark" ? "\u2600\uFE0F" : "\uD83C\uDF19";
+        els.themeToggle.title = t("theme.title");
+      }
+
+      function applyStaticI18n() {
+        document.documentElement.setAttribute("lang", state.lang);
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          el.textContent = t(el.getAttribute("data-i18n"));
+        });
+        document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+          el.title = t(el.getAttribute("data-i18n-title"));
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+          el.placeholder = t(el.getAttribute("data-i18n-ph"));
+        });
+        els.langEn.classList.toggle("active", state.lang === "en");
+        els.langNl.classList.toggle("active", state.lang === "nl");
+        // Keep skin toggle + theme title text in the current language.
+        setUiSkin(document.documentElement.getAttribute("data-skin") || "default");
+        els.themeToggle.title = t("theme.title");
+      }
+
+      async function setLang(lang) {
+        state.lang = lang;
+        localStorage.setItem("fohUiLang", lang);
+        applyStaticI18n();
+        // The plan summary is dynamic: refresh its default text when no plan is loaded.
+        if (!state.plan) {
+          els.planSummary.textContent = t("summary.loadToBegin");
+        }
+        // Re-apply status text if we already know it.
+        applyStatusText();
+        await render();
+      }
+
+      function applyStatusText() {
+        if (!state.status) {
+          return;
+        }
+        if (state.status.planningCenterOAuth) {
+          els.status.textContent = state.status.planningCenterConfigured
+            ? t("status.pcConnected", { organization: state.status.planningCenterOrganization || "Planning Center" })
+            : t(state.status.planningCenterAppConfigured ? "status.pcConnect" : "status.pcAppMissing");
+          els.connectPlanningCenter.hidden = state.status.planningCenterConfigured || !state.status.planningCenterAppConfigured;
+          els.disconnectPlanningCenter.hidden = !state.status.planningCenterConfigured;
+        } else {
+          els.status.textContent = state.status.planningCenterConfigured
+            ? t("status.pcConfigured")
+            : t("status.pcMissing");
+        }
+        els.wingTarget.textContent = state.status.wingConfigured
+          ? `${state.status.wingHost}:${state.status.wingPort}`
+          : t("wing.setIp");
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, {
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+          }
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || t("err.requestFailed"));
+        }
+        return payload;
+      }
+
+      function h(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char]));
+      }
+
+      function optionLabel(resource, fields) {
+        const attrs = resource.attributes || {};
+        return fields.map((field) => attrs[field]).filter(Boolean).join(" - ") || resource.id;
+      }
+
+      function fillSelect(select, resources, fields) {
+        select.innerHTML = resources
+          .map((resource) => `<option value="${h(resource.id)}">${h(optionLabel(resource, fields))}</option>`)
+          .join("");
+      }
+
+      function selectedCue() {
+        return state.plan?.cues?.[state.selectedCueIndex] || null;
+      }
+
+      function resequenceCues() {
+        if (!state.plan) {
+          return;
+        }
+
+        state.plan.cues.forEach((cue, index) => {
+          cue.sequence = index + 1;
+        });
+      }
+
+      function makeManualCue() {
+        const next = (state.plan?.cues?.length || 0) + 1;
+        return {
+          id: `manual-${Date.now()}`,
+          sequence: next,
+          servicePosition: "",
+          type: "manual",
+          title: "New cue",
+          description: "",
+          lengthSeconds: 0,
+          key: "",
+          arrangement: "",
+          planningCenterNotes: [],
+          manualNotes: "",
+          leadVocal: "",
+          backingVocals: [],
+          mixNotes: {
+            volume: "",
+            pan: "",
+            delay: "",
+            reverb: "",
+            other: ""
+          },
+          wingCommands: []
+        };
+      }
+
+      const wingItemGroups = [
+        { title: "Channels", titleKey: "group.channels", type: "ch", count: 40, labelPrefix: "CH" },
+        { title: "Aux", titleKey: "group.aux", type: "aux", count: 8, labelPrefix: "AUX" },
+        { title: "Bus", titleKey: "group.bus", type: "bus", count: 16, labelPrefix: "BUS" },
+        { title: "FX", titleKey: "group.fx", type: "fx", count: 16, labelPrefix: "FX" }
+      ];
+
+      // FX parameters are deliberately absent here. Unlike a channel, an FX slot
+      // has no fixed parameter set: its controls depend entirely on which effect
+      // is loaded, and change when the effect changes. They are discovered from
+      // the desk at pull time instead (see pullToCue / openFxPicker).
+      const quickCaptureOptions = [
+        { key: "fader", parameterKey: "volume", label: "Main fader", labelKey: "opt.fader", path: (item) => `/${item.type}/${item.number}/fdr`, appliesTo: ["ch", "aux", "bus"] },
+        { key: "pan", parameterKey: "pan", label: "Pan", labelKey: "opt.pan", path: (item) => `/${item.type}/${item.number}/pan`, appliesTo: ["ch", "aux", "bus"] },
+        { key: "mute", parameterKey: "mute", label: "Mute", labelKey: "opt.mute", path: (item) => `/${item.type}/${item.number}/mute`, appliesTo: ["ch", "aux", "bus"] }
+      ];
+
+      const matrixParameters = [
+        { key: "volume", label: "VOL" },
+        { key: "pan", label: "PAN" },
+        { key: "delay", label: "DLY" },
+        { key: "reverb", label: "REV" },
+        { key: "fx1", label: "FX1" },
+        { key: "fx2", label: "FX2" },
+        { key: "fx3", label: "FX3" },
+        { key: "fx4", label: "FX4" },
+        { key: "mute", label: "MUTE" },
+        { key: "other", label: "OTHER" }
+      ];
+
+      // Block arrow (right-pointing, notched tail). The left "pull" arrow reuses
+      // this shape mirrored via CSS (transform: scaleX(-1)).
+      const ARROW_SVG = `<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2,8 L17,8 L17,3 L30,12 L17,21 L17,16 L2,16 L6,12 Z"/></svg>`;
+
+      function inferParameterKey(setting = {}) {
+        if (setting.parameterKey) {
+          return setting.parameterKey;
+        }
+        const text = `${setting.key || ""} ${setting.label || ""} ${setting.address || ""}`.toLowerCase();
+        if (text.includes("fx1") || text.includes("/fx/1/")) return "fx1";
+        if (text.includes("fx2") || text.includes("/fx/2/")) return text.includes("delay") ? "delay" : "fx2";
+        if (text.includes("fx3") || text.includes("/fx/3/")) return "fx3";
+        if (text.includes("fx4") || text.includes("/fx/4/")) return "fx4";
+        if (text.includes("fader") || text.includes("/fdr")) return "volume";
+        if (text.includes("pan")) return "pan";
+        if (text.includes("mute")) return "mute";
+        if (text.includes("delay") || text.includes("dly")) return "delay";
+        if (text.includes("reverb") || text.includes("rev")) return "reverb";
+        return "other";
+      }
+
+      function commandsForParameter(cue, parameterKey) {
+        return (cue.wingCommands || []).filter((command) => inferParameterKey(command) === parameterKey);
+      }
+
+      // Mute is an explicit intent, not a pulled snapshot: 1 = mute the channel,
+      // 0 = unmute. The stored value lives in the last numeric OSC arg; a pulled
+      // mute reply is [displayString, normalizedFloat, value].
+      function muteStateOf(command) {
+        const args = command.args || [];
+        for (let i = args.length - 1; i >= 0; i--) {
+          if (typeof args[i] === "number") {
+            return args[i] ? 1 : 0;
+          }
+        }
+        return 0;
+      }
+
+      function setMuteState(command, value) {
+        const v = value ? 1 : 0;
+        command.args = [String(v), v, v];
+      }
+
+      function isParameterEnabled(cue, parameterKey) {
+        const commands = commandsForParameter(cue, parameterKey);
+        return commands.length > 0 && commands.some((command) => command.sendEnabled !== false);
+      }
+
+      function selectedQuickSettings(cueForLabel, itemsOverride) {
+        const domPrefix = document.querySelector("#quickLabel")?.value;
+        const prefix = (domPrefix !== undefined
+          ? domPrefix
+          : (cueForLabel?.leadVocal || cueForLabel?.title || "")).trim();
+        const selectedItems = itemsOverride || selectedWingItems();
+        const selected = quickCaptureOptions.filter((option) => state.selectedQuickParams.has(option.key));
+
+        if (!selectedItems.length) {
+          throw new Error(t("err.selectWingItem"));
+        }
+
+        if (!selected.length) {
+          throw new Error(t("err.selectParam"));
+        }
+
+        const settings = selectedItems.flatMap((item) => selected
+          .filter((option) => option.appliesTo.includes(item.type))
+          .map((option) => {
+            const address = option.path(item);
+            const parameterKey = typeof option.parameterKey === "function"
+              ? option.parameterKey(item)
+              : option.parameterKey;
+            return {
+              label: [prefix, item.label, t(option.labelKey)].filter(Boolean).join(" "),
+              address,
+              parameterKey
+            };
+          }));
+
+        if (!settings.length) {
+          throw new Error(t("err.paramsDontApply"));
+        }
+
+        return settings;
+      }
+
+      function selectedWingItems() {
+        return wingItemGroups.flatMap((group) => Array.from({ length: group.count }, (_, index) => {
+          const number = index + 1;
+          const id = `${group.type}:${number}`;
+          return state.selectedWingItems.has(id)
+            ? { id, type: group.type, number, label: `${group.labelPrefix} ${number}` }
+            : null;
+        }).filter(Boolean));
+      }
+
+      function renderWingItemPicker() {
+        return wingItemGroups.map((group) => {
+          const buttons = Array.from({ length: group.count }, (_, index) => {
+            const number = index + 1;
+            const id = `${group.type}:${number}`;
+            const selected = state.selectedWingItems.has(id);
+            return `<button type="button" class="wing-item-button ${selected ? "selected" : ""}" data-wing-item="${h(id)}">${h(group.labelPrefix)} ${number}</button>`;
+          }).join("");
+
+          return `<div class="wing-item-group">
+            <div class="label">${h(t(group.titleKey))}</div>
+            <div class="wing-item-buttons">${buttons}</div>
+          </div>`;
+        }).join("");
+      }
+
+      function settingsToLines(settings) {
+        return settings.map((setting) => `${setting.label} = ${setting.address}`).join("\n");
+      }
+
+      function appendCaptureSettings(settings) {
+        const current = state.captureAddressText.trim();
+        const addition = settingsToLines(settings);
+        state.captureAddressText = [current, addition].filter(Boolean).join("\n");
+      }
+
+      function renderCueList() {
+        if (!state.plan) {
+          els.cueList.innerHTML = "";
+          els.planSummary.textContent = t("summary.loadToBegin");
+          return;
+        }
+
+        els.planSummary.textContent = state.plan.plan.dates || state.plan.plan.shortDates || "";
+        // Re-rendering replaces innerHTML, which resets the column's scroll. Preserve
+        // it so selecting a cue lower in the list doesn't snap the list back to top.
+        const previousScroll = els.cueList.scrollTop;
+        els.cueList.innerHTML = state.plan.cues.map((cue, index) => {
+          const commands = (cue.wingCommands || []).length;
+          const sendable = (cue.wingCommands || []).filter((command) => command.sendEnabled !== false).length;
+          return `<div class="cue-row ${index === state.selectedCueIndex ? "active" : ""}">
+            <button class="cue-button ${index === state.selectedCueIndex ? "active" : ""}" data-cue="${index}">
+              <div class="cue-title">${index + 1}. ${h(cue.title || t("untitled"))}</div>
+              <div class="muted small">${h(cue.type || "")}${cue.key ? ` | Key ${h(cue.key)}` : ""}${commands ? ` | ${commands} WING setting(s)` : ""}</div>
+            </button>
+            <div class="cue-arrows">
+              <button class="cue-arrow pull" data-pull-cue="${index}" title="Pull the selected WING parameters into this cue" aria-label="Pull selected parameters from WING into this cue">${ARROW_SVG}</button>
+              <button class="cue-arrow send" data-send-cue="${index}" title="Send this cue's WING settings to the WING" aria-label="Send this cue to WING" ${sendable ? "" : "disabled"}>${ARROW_SVG}</button>
+            </div>
+          </div>`;
+        }).join("");
+        els.cueList.scrollTop = previousScroll;
+      }
+
+      function updateCueField(path, value) {
+        const cue = selectedCue();
+        if (!cue) {
+          return;
+        }
+
+        const parts = path.split(".");
+        let target = cue;
+        while (parts.length > 1) {
+          target = target[parts.shift()];
+        }
+        target[parts[0]] = value;
+        resequenceCues();
+        renderCueList();
+      }
+
+      function setSelectedCueIndex(index) {
+        state.selectedCueIndex = Number(index);
+        state.captures = [];
+        state.captureAddressText = "";
+      }
+
+      function editView(cue) {
+        if (!cue) {
+          return `<p class="muted">${t("edit.selectToEdit")}</p>`;
+        }
+
+        return `<div class="stack">
+          <div>
+            <h2>${h(cue.title || t("untitled"))}</h2>
+            <div class="muted small">${h(cue.type || "")} ${cue.lengthSeconds ? `| ${Math.floor(cue.lengthSeconds / 60)}:${String(cue.lengthSeconds % 60).padStart(2, "0")}` : ""}</div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label">${t("label.cueTitle")}</label>
+              <input data-field="title" value="${h(cue.title || "")}">
+            </div>
+            <div>
+              <label class="label">${t("label.cueType")}</label>
+              <input data-field="type" value="${h(cue.type || "")}">
+            </div>
+            <div>
+              <label class="label">${t("label.servicePosition")}</label>
+              <input data-field="servicePosition" value="${h(cue.servicePosition || "")}">
+            </div>
+            <div>
+              <label class="label">${t("label.lengthSeconds")}</label>
+              <input data-field="lengthSeconds" value="${h(cue.lengthSeconds || "")}">
+            </div>
+            <div>
+              <label class="label">${t("label.leadVocal")}</label>
+              <input data-field="leadVocal" value="${h(cue.leadVocal || "")}">
+            </div>
+            <div>
+              <label class="label">${t("label.backingVocals")}</label>
+              <input data-field="backingVocals" value="${h((cue.backingVocals || []).join(", "))}">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label">${t("label.key")}</label>
+              <input data-field="key" value="${h(cue.key || "")}">
+            </div>
+            <div>
+              <label class="label">${t("label.arrangement")}</label>
+              <input data-field="arrangement" value="${h(cue.arrangement || "")}">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label">${t("label.volume")}</label>
+              <textarea data-field="mixNotes.volume">${h(cue.mixNotes.volume || "")}</textarea>
+            </div>
+            <div>
+              <label class="label">${t("label.pan")}</label>
+              <textarea data-field="mixNotes.pan">${h(cue.mixNotes.pan || "")}</textarea>
+            </div>
+            <div>
+              <label class="label">${t("label.delay")}</label>
+              <textarea data-field="mixNotes.delay">${h(cue.mixNotes.delay || "")}</textarea>
+            </div>
+            <div>
+              <label class="label">${t("label.reverb")}</label>
+              <textarea data-field="mixNotes.reverb">${h(cue.mixNotes.reverb || "")}</textarea>
+            </div>
+          </div>
+          <div>
+            <label class="label">${t("label.manualNotes")}</label>
+            <textarea data-field="manualNotes" placeholder="${h(t("ph.manualNotes"))}">${h(cue.manualNotes || "")}</textarea>
+          </div>
+          <div>
+            <label class="label">${t("label.other")}</label>
+            <textarea data-field="mixNotes.other">${h(cue.mixNotes.other || "")}</textarea>
+          </div>
+          <div>
+            <h3>${t("heading.pcNotes")}</h3>
+            ${(cue.planningCenterNotes || []).map((note) => `<div class="card"><strong>${h(note.category || t("note.default"))}</strong><br>${h(note.content || "")}</div>`).join("") || `<p class="muted">${t("edit.noItemNotes")}</p>`}
+          </div>
+        </div>`;
+      }
+
+      function captureView(cue) {
+        if (!cue) {
+          return `<p class="muted">${t("capture.selectCueFirst")}</p>`;
+        }
+
+        const commands = cue.wingCommands || [];
+        const commandRows = commands.map((command, index) => {
+          const isMute = inferParameterKey(command) === "mute";
+          const detail = isMute
+            ? `${h(command.address)} | MUTE | ${command.sendEnabled === false ? t("detail.wontSend") : t("detail.willSend")}`
+            : `${h(command.address)} ${h((command.args || []).join(" "))} | ${h(inferParameterKey(command).toUpperCase())} | ${command.sendEnabled === false ? t("off") : t("on")}`;
+          const muteToggle = isMute
+            ? `<button class="mute-toggle ${muteStateOf(command) ? "muted" : "unmuted"}" data-toggle-mute="${index}" title="${h(t("mute.toggleTitle"))}">${muteStateOf(command) ? t("mute.muted") : t("mute.unmuted")}</button>`
+            : "";
+          return `<div class="command">
+            <div class="row">
+              <div>
+                <strong>${h(command.label || command.address)}</strong><br>
+                <span class="muted small">${detail}</span>
+              </div>
+              <div class="command-actions">
+                ${muteToggle}
+                <button data-remove-command="${index}">${t("btn.remove")}</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("");
+
+        const defaultLabel = cue.leadVocal || cue.title || "";
+        const quickOptions = quickCaptureOptions.map((option) => `<label class="check-option">
+          <input type="checkbox" data-quick-setting="${h(option.key)}" ${state.selectedQuickParams.has(option.key) ? "checked" : ""}>
+          <span>${h(t(option.labelKey))}</span>
+        </label>`).join("");
+
+        return `<div class="stack">
+          <div>
+            <h2>${t("capture.heading", { n: state.selectedCueIndex + 1 })}</h2>
+            <p class="muted">${t("capture.intro")}</p>
+          </div>
+
+          <div class="capture-builder stack">
+            <h3>${t("capture.chooseWhat")}</h3>
+            <div class="grid-2">
+               <div>
+                 <label class="label">${t("label.labelPrefix")}</label>
+                 <input id="quickLabel" value="${h(defaultLabel)}" placeholder="${h(t("label.leadVocal"))}">
+               </div>
+             </div>
+             <div class="stack">
+               <div>
+                 <h4>${t("capture.wingItems")}</h4>
+                 <p class="muted small">${t("capture.wingItemsHint")}</p>
+               </div>
+               ${renderWingItemPicker()}
+             </div>
+             <div class="checkbox-grid">${quickOptions}</div>
+          </div>
+
+          <h3>${t("capture.savedSettings")}</h3>
+          <div class="commands">${commandRows || `<p class="muted">${t("capture.noneSaved")}</p>`}</div>
+        </div>`;
+      }
+
+      function matrixView() {
+        if (!state.plan) {
+          return `<p class="muted">${t("matrix.loadFirst")}</p>`;
+        }
+
+        const rows = state.plan.cues.map((cue, cueIndex) => {
+          const switches = matrixParameters.map((parameter) => {
+            const commands = commandsForParameter(cue, parameter.key);
+            const hasCommands = commands.length > 0;
+            const enabled = isParameterEnabled(cue, parameter.key);
+            const stateLabel = enabled ? t("on") : t("off");
+            const title = hasCommands
+              ? t("matrix.switchTitleHas", { n: commands.length, state: enabled ? t("off") : t("on") })
+              : t("matrix.switchTitleEmpty");
+            return `<button class="parameter-switch ${enabled ? "on" : "off"} ${hasCommands ? "" : "empty"}" data-matrix-param="${h(parameter.key)}" data-cue-index="${cueIndex}" title="${h(title)}">
+              ${h(parameter.label)} ${stateLabel}
+            </button>`;
+          }).join("");
+
+          return `<div class="matrix-row ${cueIndex === state.selectedCueIndex ? "active" : ""}" data-matrix-row="${cueIndex}">
+            <div>
+              <button class="cue-button ${cueIndex === state.selectedCueIndex ? "active" : ""}" data-matrix-cue="${cueIndex}">
+                <div class="cue-title">${cueIndex + 1}. ${h(cue.title || t("untitled"))}</div>
+                <div class="muted small">${h(cue.type || "")}${cue.key ? ` | ${t("label.key")} ${h(cue.key)}` : ""}</div>
+              </button>
+            </div>
+            <div class="parameter-switches">${switches}</div>
+            <textarea class="matrix-notes" data-cue-index="${cueIndex}" data-field="manualNotes" placeholder="${h(t("matrix.colNotes"))}">${h(cue.manualNotes || "")}</textarea>
+          </div>`;
+        }).join("");
+
+        return `<div class="stack">
+          <div>
+            <h2>${t("heading.cueMatrix")}</h2>
+            <p class="muted">${t("matrix.intro")}</p>
+          </div>
+          <div class="matrix">
+            <div class="matrix-head">
+              <div>${t("matrix.colCue")}</div>
+              <div>${t("matrix.colSend")}</div>
+              <div>${t("matrix.colNotes")}</div>
+            </div>
+            ${rows}
+          </div>
+        </div>`;
+      }
+
+      async function markdownView() {
+        if (!state.plan) {
+          return `<p class="muted">${t("matrix.loadFirst")}</p>`;
+        }
+
+        const { markdown } = await api("/api/render-markdown", {
+          method: "POST",
+          body: JSON.stringify({ plan: state.plan })
+        });
+        return `<pre>${h(markdown)}</pre>`;
+      }
+
+      // When the Cue matrix is showing, scroll the editor column so the selected
+      // cue's matrix row lines up with the selected cue button in the middle
+      // column ("next to the cue selected").
+      function syncMatrixToSelectedCue() {
+        if (state.tab !== "matrix") {
+          return;
+        }
+        const editor = els.editor;
+        const row = editor.querySelector(`.matrix-row[data-matrix-row="${state.selectedCueIndex}"]`);
+        if (!row) {
+          return;
+        }
+        const editorRect = editor.getBoundingClientRect();
+        const cueButton = els.cueList.querySelector(`[data-cue="${state.selectedCueIndex}"]`);
+        if (cueButton) {
+          const cueRect = cueButton.getBoundingClientRect();
+          // If the selected cue button is visible within the editor's vertical
+          // band, line the matrix row up directly beside it. Otherwise just make
+          // sure the row is on screen.
+          if (cueRect.top >= editorRect.top && cueRect.top <= editorRect.bottom - 24) {
+            editor.scrollTop += row.getBoundingClientRect().top - cueRect.top;
+            return;
+          }
+        }
+        row.scrollIntoView({ block: "center" });
+      }
+
+      async function renderEditor() {
+        const cue = selectedCue();
+        if (state.tab === "edit") {
+          els.editor.innerHTML = editView(cue);
+        } else if (state.tab === "capture") {
+          els.editor.innerHTML = captureView(cue);
+        } else if (state.tab === "matrix") {
+          els.editor.innerHTML = matrixView();
+          requestAnimationFrame(syncMatrixToSelectedCue);
+        } else {
+          els.editor.innerHTML = await markdownView();
+        }
+      }
+
+      async function render() {
+        renderCueList();
+        await renderEditor();
+      }
+
+      // An FX slot's parameters depend on the effect loaded in it, so they can
+      // only be known by asking the desk. This resolves the selected FX slots,
+      // lets the user pick which parameters matter, and returns them in the same
+      // shape as the fixed channel settings so the rest of the pull is unchanged.
+      function renderFxPicker(slots) {
+        els.fxSlots.innerHTML = slots.map((slot) => {
+          const empty = !slot.model || /^none$/i.test(slot.model);
+          const body = slot.error
+            ? `<p class="muted">${h(slot.error)}</p>`
+            : empty
+              ? `<p class="muted">${h(t("fx.emptySlot"))}</p>`
+              : `<div class="fx-params">${slot.parameters.map((param) => `
+                  <label class="fx-param">
+                    <input type="checkbox" data-fx-param="${h(slot.slot)}:${h(param.name)}" ${param.unreadable ? "disabled" : ""}>
+                    <span class="fx-name">${h(param.name)}</span>
+                    <span class="fx-value">${param.unreadable ? "--" : h(param.display)}</span>
+                  </label>`).join("")}</div>`;
+
+          return `<div class="fx-slot">
+            <div class="fx-slot-head">
+              <strong>FX ${h(slot.slot)}</strong>
+              <span class="pill">${h(empty ? t("fx.empty") : slot.model)}</span>
+            </div>
+            ${body}
+          </div>`;
+        }).join("");
+      }
+
+      function setFxMessage(text, kind = "") {
+        if (!text) {
+          els.fxMessage.hidden = true;
+          els.fxMessage.textContent = "";
+          return;
+        }
+        els.fxMessage.hidden = false;
+        els.fxMessage.className = `status ${kind}`.trim();
+        els.fxMessage.textContent = text;
+      }
+
+      async function chooseFxSettings(fxItems, labelPrefix) {
+        setMessage(t("fx.reading"));
+        const slots = [];
+        for (const item of fxItems) {
+          try {
+            const result = await api("/api/wing/fx", {
+              method: "POST",
+              body: JSON.stringify({
+                slot: item.number,
+                organizationId: state.status?.planningCenterOrganizationId,
+                wingHost: els.wingHost.value,
+                wingPort: els.wingPort.value
+              })
+            });
+            slots.push(result);
+          } catch (error) {
+            slots.push({ slot: item.number, model: "", parameters: [], error: error.message });
+          }
+        }
+
+        state.fxSlots = slots;
+        renderFxPicker(slots);
+        setFxMessage("");
+        els.fxDialog.showModal();
+
+        const chosen = await new Promise((resolve) => {
+          state.fxResolve = resolve;
+        });
+
+        if (!chosen) {
+          return null;
+        }
+
+        return chosen.map(({ slot, param }) => ({
+          label: [labelPrefix, `FX ${slot.slot}`, param.name].filter(Boolean).join(" "),
+          address: param.address,
+          parameterKey: `fx${slot.slot}`,
+          fxModel: slot.model
+        }));
+      }
+
+      async function pullToCue(cueIndex) {
+        const cue = state.plan?.cues?.[cueIndex];
+        if (!cue) {
+          throw new Error(t("err.cueNotFound"));
+        }
+
+        const items = selectedWingItems();
+        if (!items.length) {
+          throw new Error(t("err.selectWingItem"));
+        }
+
+        const fxItems = items.filter((item) => item.type === "fx");
+        const fixedItems = items.filter((item) => item.type !== "fx");
+
+        let settings = fixedItems.length ? selectedQuickSettings(cue, fixedItems) : [];
+
+        if (fxItems.length) {
+          const labelPrefix = (document.querySelector("#quickLabel")?.value
+            ?? (cue.leadVocal || cue.title || "")).trim();
+          const fxSettings = await chooseFxSettings(fxItems, labelPrefix);
+          if (fxSettings === null) {
+            setMessage(t("fx.cancelled"));
+            return;
+          }
+          settings = [...settings, ...fxSettings];
+        }
+
+        if (!settings.length) {
+          throw new Error(t("err.selectParam"));
+        }
+
+        setMessage(t("msg.pulling", { n: settings.length, cue: cue.title || t("cue.selectedCue") }));
+        const result = await api("/api/wing/pull", {
+          method: "POST",
+          body: JSON.stringify({
+            settings,
+            organizationId: state.status?.planningCenterOrganizationId,
+            wingHost: els.wingHost.value,
+            wingPort: els.wingPort.value
+          })
+        });
+        const results = result.results || [];
+        const checked = results.filter((capture) => capture.ok);
+        const failed = results.filter((capture) => !capture.ok);
+        cue.wingCommands = [
+          ...(cue.wingCommands || []),
+          ...checked.map((capture) => ({
+            label: capture.label || capture.address,
+            address: capture.responseAddress || capture.address,
+            args: capture.value || [],
+            parameterKey: inferParameterKey(capture),
+            // Recorded for FX captures so the send path can detect that the slot
+            // now holds a different effect, whose addresses would silently no-op.
+            ...(capture.fxModel ? { fxModel: capture.fxModel } : {}),
+            sendEnabled: true
+          }))
+        ];
+        state.captures = [];
+        state.captureAddressText = "";
+        await render();
+        const failedMessage = failed.length
+          ? t("msg.failedSuffix", { n: failed.length, list: failed.map((capture) => `${capture.address} (${capture.error})`).join("; ") })
+          : "";
+        setMessage(t("msg.stored", { n: checked.length, cue: cue.title || t("cue.thisCue"), failed: failedMessage }), failed.length ? "warn" : "good");
+      }
+
+      async function sendCueToWing(cueIndex) {
+        const cue = state.plan?.cues?.[cueIndex];
+        const enabledCommands = (cue?.wingCommands || []).filter((command) => command.sendEnabled !== false);
+        if (!enabledCommands.length) {
+          setMessage(t("msg.noEnabledSettings"), "warn");
+          return;
+        }
+
+        setMessage(t("msg.sending", { n: enabledCommands.length, cue: cue.title || t("cue.selectedCue") }));
+        const result = await api("/api/wing/send", {
+          method: "POST",
+          body: JSON.stringify({
+            plan: state.plan,
+            cue: cueIndex + 1,
+            wingHost: els.wingHost.value,
+            wingPort: els.wingPort.value
+          })
+        });
+        const failed = result.failed || 0;
+        if (failed) {
+          setMessage(t("msg.sentWithFail", { n: result.sent, cue: cue.title || t("cue.selectedCue"), f: failed, list: (result.failures || []).join("; ") }), "warn");
+        } else {
+          setMessage(t("msg.sentOk", { n: result.sent, cue: cue.title || t("cue.selectedCue") }), "good");
+        }
+      }
+
+      function parseCaptureAddresses(text) {
+        return text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const [label, address] = line.includes("=") ? line.split("=").map((part) => part.trim()) : [line, line];
+            return { label, address, parameterKey: inferParameterKey({ label, address }) };
+          });
+      }
+
+      function setUsersMessage(text, kind = "") {
+        if (!text) {
+          els.usersMessage.hidden = true;
+          els.usersMessage.textContent = "";
+          return;
+        }
+        els.usersMessage.hidden = false;
+        els.usersMessage.className = `status ${kind}`.trim();
+        els.usersMessage.textContent = text;
+      }
+
+      function renderUsers() {
+        els.usersBody.innerHTML = state.users
+          .map((user) => {
+            const roleLabel = user.isRoot
+              ? t("users.roleRoot")
+              : user.role === "admin"
+                ? t("users.roleAdmin")
+                : t("users.roleUser");
+            const name = user.displayName && user.displayName !== user.email
+              ? `<strong>${h(user.displayName)}</strong><br><span class="small">${h(user.email)}</span>`
+              : `<strong>${h(user.email)}</strong>`;
+            const actions = user.isRoot
+              ? `<span class="small">${h(t("users.rootHint"))}</span>`
+              : `<button type="button" data-role-toggle="${h(user.email)}">${
+                  user.role === "admin" ? h(t("users.makeUser")) : h(t("users.makeAdmin"))
+                }</button>
+                 <button type="button" class="danger" data-remove="${h(user.email)}">${h(t("btn.remove"))}</button>`;
+            return `<tr>
+              <td>${name}</td>
+              <td><span class="pill ${user.role === "admin" ? "admin" : ""}">${h(roleLabel)}</span></td>
+              <td class="actions">${actions}</td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      async function loadUsers() {
+        const response = await api("/api/users");
+        state.users = response.users || [];
+        renderUsers();
+      }
+
+      async function openUsersDialog() {
+        setUsersMessage("");
+        try {
+          await loadUsers();
+          els.usersDialog.showModal();
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      }
+
+      async function submitNewUser() {
+        const email = els.newUserEmail.value.trim();
+        if (!email) {
+          setUsersMessage(t("users.emailRequired"), "warn");
+          return;
+        }
+
+        try {
+          const response = await api("/api/users", {
+            method: "POST",
+            body: JSON.stringify({
+              email,
+              displayName: els.newUserName.value.trim(),
+              role: els.newUserRole.value
+            })
+          });
+          state.users = response.users || [];
+          renderUsers();
+          els.newUserEmail.value = "";
+          els.newUserName.value = "";
+          els.newUserRole.value = "user";
+          setUsersMessage(t("users.added", { email }), "good");
+        } catch (error) {
+          setUsersMessage(error.message, "bad");
+        }
+      }
+
+      async function removeUserAccess(email) {
+        if (!window.confirm(t("users.confirmRemove", { email }))) {
+          return;
+        }
+
+        try {
+          const response = await api(`/api/users?email=${encodeURIComponent(email)}`, {
+            method: "DELETE"
+          });
+          state.users = response.users || [];
+          renderUsers();
+          setUsersMessage(t("users.removed", { email }), "good");
+        } catch (error) {
+          setUsersMessage(error.message, "bad");
+        }
+      }
+
+      async function toggleUserRole(email) {
+        const user = state.users.find((entry) => entry.email === email);
+        if (!user) {
+          return;
+        }
+
+        try {
+          const response = await api("/api/users", {
+            method: "PATCH",
+            body: JSON.stringify({ email, role: user.role === "admin" ? "user" : "admin" })
+          });
+          state.users = response.users || [];
+          renderUsers();
+          setUsersMessage(t("users.roleChanged", { email }), "good");
+        } catch (error) {
+          setUsersMessage(error.message, "bad");
+        }
+      }
+
+      async function loadIdentity() {
+        try {
+          state.me = await api("/api/me");
+        } catch {
+          state.me = null;
+          return;
+        }
+
+        els.manageUsers.hidden = !state.me.isAdmin;
+        if (state.me.authEnforced && state.me.email) {
+          els.signedInAs.hidden = false;
+          els.signedInAs.textContent = state.me.email;
+          els.signedInAs.title = t("users.signedInAs", { email: state.me.email });
+        }
+      }
+
+      async function init() {
+        await loadIdentity();
+        state.status = await api("/api/status");
+        if (state.status.planningCenterOAuth) els.manageUsers.hidden = true;
+        els.status.className = `status ${state.status.planningCenterConfigured ? "good" : "warn"}`;
+        applyStatusText();
+        const wingKey = state.status.planningCenterOAuth && state.status.planningCenterOrganizationId
+          ? `fohWing:${state.status.planningCenterOrganizationId}`
+          : null;
+        els.wingHost.value = (wingKey && localStorage.getItem(`${wingKey}:host`)) || state.status.wingHost || "";
+        els.wingPort.value = (wingKey && localStorage.getItem(`${wingKey}:port`)) || state.status.wingPort || "2223";
+
+        if (state.status.planningCenterConfigured) {
+          const response = await api("/api/service-types");
+          state.serviceTypes = response.data || [];
+          fillSelect(els.serviceTypes, state.serviceTypes, ["name"]);
+          await loadPlans();
+        }
+
+        if (!state.status.planningCenterOAuth || state.status.planningCenterConfigured) await loadRuns();
+        const query = new URLSearchParams(location.search);
+        const error = query.get("planning_center_error");
+        if (error) setMessage(error, "bad");
+        if (error || query.has("planning_center")) history.replaceState(null, "", location.pathname);
+      }
+
+      els.connectPlanningCenter.addEventListener("click", async () => {
+        try {
+          const result = await api("/api/planning-center/connect", { method: "POST", body: "{}" });
+          location.assign(result.authorizationUrl);
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      els.disconnectPlanningCenter.addEventListener("click", async () => {
+        if (!confirm(t("confirm.disconnectPlanningCenter"))) return;
+        try {
+          await api("/api/planning-center/disconnect", { method: "POST", body: "{}" });
+          location.reload();
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      for (const input of [els.wingHost, els.wingPort]) {
+        input.addEventListener("change", () => {
+          const id = state.status?.planningCenterOrganizationId;
+          if (state.status?.planningCenterOAuth && id) {
+            localStorage.setItem(`fohWing:${id}:host`, els.wingHost.value.trim());
+            localStorage.setItem(`fohWing:${id}:port`, els.wingPort.value.trim());
+          }
+        });
+      }
+
+      async function loadPlans() {
+        const serviceTypeId = els.serviceTypes.value;
+        if (!serviceTypeId) {
+          return;
+        }
+
+        const response = await api(`/api/plans?serviceTypeId=${encodeURIComponent(serviceTypeId)}`);
+        state.plans = response.data || [];
+        fillSelect(els.plans, state.plans, ["dates", "title", "series_title"]);
+      }
+
+      els.serviceTypes.addEventListener("change", () => {
+        loadPlans().catch((error) => setMessage(error.message, "bad"));
+      });
+
+      els.skinToggle.addEventListener("click", () => {
+        const nextSkin = document.documentElement.getAttribute("data-skin") === "wing" ? "default" : "wing";
+        setUiSkin(nextSkin);
+      });
+
+      els.manageUsers.addEventListener("click", () => {
+        openUsersDialog();
+      });
+
+      function resolveFxDialog(value) {
+        const resolve = state.fxResolve;
+        state.fxResolve = null;
+        if (resolve) {
+          resolve(value);
+        }
+      }
+
+      els.fxCaptureSelected.addEventListener("click", () => {
+        const chosen = [];
+        els.fxSlots.querySelectorAll("[data-fx-param]:checked").forEach((input) => {
+          const [slotNumber, name] = input.getAttribute("data-fx-param").split(":");
+          const slot = state.fxSlots.find((entry) => String(entry.slot) === slotNumber);
+          const param = slot?.parameters?.find((entry) => entry.name === name);
+          if (slot && param) {
+            chosen.push({ slot, param });
+          }
+        });
+
+        if (!chosen.length) {
+          setFxMessage(t("fx.selectAtLeastOne"), "warn");
+          return;
+        }
+
+        els.fxDialog.close();
+        resolveFxDialog(chosen);
+      });
+
+      // Covers the Cancel button, Escape, and any other dismissal, so an
+      // abandoned dialog never leaves the pull awaiting a promise forever.
+      els.fxDialog.addEventListener("close", () => {
+        resolveFxDialog(null);
+      });
+
+      els.addUser.addEventListener("click", () => {
+        submitNewUser();
+      });
+
+      els.newUserEmail.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          submitNewUser();
+        }
+      });
+
+      els.usersBody.addEventListener("click", (event) => {
+        const removeTarget = event.target.closest("[data-remove]");
+        if (removeTarget) {
+          event.preventDefault();
+          removeUserAccess(removeTarget.getAttribute("data-remove"));
+          return;
+        }
+
+        const roleTarget = event.target.closest("[data-role-toggle]");
+        if (roleTarget) {
+          event.preventDefault();
+          toggleUserRole(roleTarget.getAttribute("data-role-toggle"));
+        }
+      });
+
+      els.themeToggle.addEventListener("click", () => {
+        const nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        setTheme(nextTheme);
+      });
+
+      els.langEn.addEventListener("click", () => {
+        setLang("en").catch((error) => setMessage(error.message, "bad"));
+      });
+      els.langNl.addEventListener("click", () => {
+        setLang("nl").catch((error) => setMessage(error.message, "bad"));
+      });
+
+      els.loadPlan.addEventListener("click", async () => {
+        try {
+          setMessage(t("msg.loadingPlan"));
+          const serviceTypeId = els.serviceTypes.value;
+          if (!serviceTypeId) {
+            throw new Error(t("err.selectServiceType"));
+          }
+
+          if (!els.plans.value) {
+            await loadPlans();
+          }
+
+          const planId = els.plans.value;
+          if (!planId) {
+            throw new Error(t("err.noPlans"));
+          }
+
+          const previousManualNotes = new Map((state.plan?.cues || []).map((cue) => [cue.id, cue.manualNotes || ""]));
+          state.plan = await api(`/api/plan?serviceTypeId=${encodeURIComponent(serviceTypeId)}&planId=${encodeURIComponent(planId)}`);
+          state.plan.cues.forEach((cue) => {
+            cue.manualNotes = previousManualNotes.get(cue.id) || cue.manualNotes || "";
+          });
+          state.selectedCueIndex = 0;
+          state.captures = [];
+          state.captureAddressText = "";
+          await render();
+          setMessage(t("msg.cueListLoaded"), "good");
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      els.exportSongs.addEventListener("click", () => {
+        try {
+          if (!state.plan) {
+            throw new Error(t("err.loadBeforeExport"));
+          }
+
+          const titles = state.plan.cues
+            .filter((cue) => (cue.type || "").toLowerCase() === "song")
+            .map((cue) => (cue.title || "").trim())
+            .filter(Boolean);
+
+          if (!titles.length) {
+            setMessage(t("msg.noSongs"), "warn");
+            return;
+          }
+
+          const text = titles.join("\r\n") + "\r\n";
+          const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const datePart = (state.plan.plan.shortDates || state.plan.plan.dates || "cue-list")
+            .replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "");
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `songs-${datePart}.txt`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          setMessage(t("msg.exported", { n: titles.length, file: `songs-${datePart}.txt` }), "good");
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      els.saveRun.addEventListener("click", async () => {
+        try {
+          if (!state.plan) {
+            throw new Error(t("err.loadBeforeSave"));
+          }
+          const result = await api("/api/save-run", {
+            method: "POST",
+            body: JSON.stringify({ plan: state.plan })
+          });
+          await loadRuns();
+          setMessage(t("msg.saved", { path: result.markdownPath }), "good");
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      async function loadRuns() {
+        try {
+          const { runs } = await api("/api/runs");
+          state.runs = runs || [];
+          const previous = els.runs.value;
+          els.runs.innerHTML = state.runs.length
+            ? state.runs.map((run) => {
+                const label = [run.title, run.dates && run.dates !== run.title ? `(${run.dates})` : "", `\u2014 ${t("runs.cueCount", { n: run.cueCount })}`]
+                  .filter(Boolean).join(" ");
+                return `<option value="${h(run.name)}">${h(label)}</option>`;
+              }).join("")
+            : `<option value="">${h(t("runs.none"))}</option>`;
+          if (previous && state.runs.some((run) => run.name === previous)) {
+            els.runs.value = previous;
+          }
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      }
+
+      els.refreshRuns.addEventListener("click", () => {
+        loadRuns().then(() => setMessage(t("msg.runsRefreshed"), "good")).catch((error) => setMessage(error.message, "bad"));
+      });
+
+      els.loadRun.addEventListener("click", async () => {
+        try {
+          const name = els.runs.value;
+          if (!name) {
+            throw new Error(t("err.noRunSelected"));
+          }
+          setMessage(t("msg.loadingRun"));
+          const { plan } = await api(`/api/run?name=${encodeURIComponent(name)}`);
+          if (!plan || !Array.isArray(plan.cues)) {
+            throw new Error(t("err.runUnreadable"));
+          }
+          state.plan = plan;
+          state.selectedCueIndex = 0;
+          state.captures = [];
+          state.captureAddressText = "";
+          await render();
+          setMessage(t("msg.loadedRun", { name }), "good");
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      els.addCue.addEventListener("click", async () => {
+        if (!state.plan) {
+          setMessage(t("err.loadBeforeAddCue"), "warn");
+          return;
+        }
+
+        const insertAt = Math.min(state.selectedCueIndex + 1, state.plan.cues.length);
+        state.plan.cues.splice(insertAt, 0, makeManualCue());
+        state.selectedCueIndex = insertAt;
+        state.captures = [];
+        state.captureAddressText = "";
+        resequenceCues();
+        await render();
+        setMessage(t("msg.addedCue"), "good");
+      });
+
+      els.duplicateCue.addEventListener("click", async () => {
+        const cue = selectedCue();
+        if (!cue) {
+          setMessage(t("err.selectToDuplicate"), "warn");
+          return;
+        }
+
+        const copy = JSON.parse(JSON.stringify(cue));
+        copy.id = `manual-copy-${Date.now()}`;
+        copy.title = `${copy.title || "Cue"} copy`;
+        state.plan.cues.splice(state.selectedCueIndex + 1, 0, copy);
+        state.selectedCueIndex += 1;
+        state.captures = [];
+        state.captureAddressText = "";
+        resequenceCues();
+        await render();
+        setMessage(t("msg.duplicated"), "good");
+      });
+
+      els.moveCueUp.addEventListener("click", async () => {
+        if (!state.plan || state.selectedCueIndex <= 0) {
+          return;
+        }
+
+        const index = state.selectedCueIndex;
+        [state.plan.cues[index - 1], state.plan.cues[index]] = [state.plan.cues[index], state.plan.cues[index - 1]];
+        state.selectedCueIndex -= 1;
+        resequenceCues();
+        await render();
+      });
+
+      els.moveCueDown.addEventListener("click", async () => {
+        if (!state.plan || state.selectedCueIndex >= state.plan.cues.length - 1) {
+          return;
+        }
+
+        const index = state.selectedCueIndex;
+        [state.plan.cues[index], state.plan.cues[index + 1]] = [state.plan.cues[index + 1], state.plan.cues[index]];
+        state.selectedCueIndex += 1;
+        resequenceCues();
+        await render();
+      });
+
+      els.removeCue.addEventListener("click", async () => {
+        if (!state.plan || !selectedCue()) {
+          setMessage(t("err.selectToRemove"), "warn");
+          return;
+        }
+
+        state.plan.cues.splice(state.selectedCueIndex, 1);
+        state.selectedCueIndex = Math.max(0, Math.min(state.selectedCueIndex, state.plan.cues.length - 1));
+        state.captures = [];
+        state.captureAddressText = "";
+        resequenceCues();
+        await render();
+        setMessage(t("msg.removed"), "good");
+      });
+
+      document.querySelectorAll(".tab").forEach((button) => {
+        button.addEventListener("click", async () => {
+          document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
+          button.classList.add("active");
+          state.tab = button.dataset.tab;
+          await renderEditor();
+        });
+      });
+
+      els.cueList.addEventListener("click", async (event) => {
+        try {
+          const pullButton = event.target.closest("[data-pull-cue]");
+          if (pullButton) {
+            const cueIndex = Number(pullButton.dataset.pullCue);
+            setSelectedCueIndex(cueIndex);
+            await render();
+            await pullToCue(cueIndex);
+            return;
+          }
+
+          const sendButton = event.target.closest("[data-send-cue]");
+          if (sendButton) {
+            const cueIndex = Number(sendButton.dataset.sendCue);
+            setSelectedCueIndex(cueIndex);
+            await render();
+            await sendCueToWing(cueIndex);
+            return;
+          }
+
+          const button = event.target.closest("[data-cue]");
+          if (!button) {
+            return;
+          }
+          setSelectedCueIndex(button.dataset.cue);
+          await render();
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      els.editor.addEventListener("change", (event) => {
+        const quickToggle = event.target.closest("[data-quick-setting]");
+        if (!quickToggle) {
+          return;
+        }
+        const key = quickToggle.dataset.quickSetting;
+        if (quickToggle.checked) {
+          state.selectedQuickParams.add(key);
+        } else {
+          state.selectedQuickParams.delete(key);
+        }
+      });
+
+      els.editor.addEventListener("input", (event) => {
+        const field = event.target.dataset.field;
+        if (!field) {
+          return;
+        }
+        if (event.target.dataset.cueIndex) {
+          setSelectedCueIndex(event.target.dataset.cueIndex);
+        }
+        const value = field === "backingVocals"
+          ? event.target.value.split(",").map((part) => part.trim()).filter(Boolean)
+          : field === "lengthSeconds"
+            ? Number(event.target.value || 0)
+          : event.target.value;
+        updateCueField(field, value);
+      });
+
+      els.editor.addEventListener("click", async (event) => {
+        try {
+          const cueButton = event.target.closest("[data-cue]");
+          if (cueButton) {
+            setSelectedCueIndex(cueButton.dataset.cue);
+            await render();
+            return;
+          }
+
+          const matrixCueButton = event.target.closest("[data-matrix-cue]");
+          if (matrixCueButton) {
+            const cueIndex = Number(matrixCueButton.dataset.matrixCue);
+            setSelectedCueIndex(cueIndex);
+            await render();
+            await sendCueToWing(cueIndex);
+            return;
+          }
+
+          const wingItemButton = event.target.closest("[data-wing-item]");
+          if (wingItemButton) {
+            const id = wingItemButton.dataset.wingItem;
+            if (state.selectedWingItems.has(id)) {
+              state.selectedWingItems.delete(id);
+            } else {
+              state.selectedWingItems.add(id);
+            }
+            await renderEditor();
+            return;
+          }
+
+          const muteToggleButton = event.target.closest("[data-toggle-mute]");
+          if (muteToggleButton) {
+            const cue = selectedCue();
+            const command = cue.wingCommands[Number(muteToggleButton.dataset.toggleMute)];
+            if (command) {
+              const next = muteStateOf(command) ? 0 : 1;
+              setMuteState(command, next);
+              await render();
+              setMessage(t("msg.muteSet", { label: command.label || command.address, state: next ? t("mute.muted") : t("mute.unmuted") }), "good");
+            }
+            return;
+          }
+
+          const removeButton = event.target.closest("[data-remove-command]");
+          if (removeButton) {
+            const cue = selectedCue();
+            cue.wingCommands.splice(Number(removeButton.dataset.removeCommand), 1);
+            await render();
+          }
+
+          const parameterButton = event.target.closest("[data-matrix-param]");
+          if (parameterButton) {
+            const cueIndex = Number(parameterButton.dataset.cueIndex);
+            const parameterKey = parameterButton.dataset.matrixParam;
+            const cue = state.plan?.cues?.[cueIndex];
+            if (!cue) {
+              throw new Error(t("err.cueNotFound"));
+            }
+            const commands = commandsForParameter(cue, parameterKey);
+            if (!commands.length) {
+              setMessage(t("err.noSavedCommand"), "warn");
+              return;
+            }
+            const nextEnabled = !commands.some((command) => command.sendEnabled !== false);
+            commands.forEach((command) => {
+              command.parameterKey = inferParameterKey(command);
+              command.sendEnabled = nextEnabled;
+            });
+            setSelectedCueIndex(cueIndex);
+            await render();
+            setMessage(t("msg.paramSend", { label: matrixParameters.find((parameter) => parameter.key === parameterKey)?.label || parameterKey, state: nextEnabled ? t("on") : t("off") }), "good");
+          }
+        } catch (error) {
+          setMessage(error.message, "bad");
+        }
+      });
+
+      function setupColumnResizers() {
+        const workspace = document.querySelector(".workspace");
+        if (!workspace) {
+          return;
+        }
+
+        const config = {
+          sidebar: { varName: "--w-sidebar", storageKey: "foh.width.sidebar", min: 220, max: 640, default: 360 },
+          cuelist: { varName: "--w-cuelist", storageKey: "foh.width.cuelist", min: 240, max: 760, default: 380 }
+        };
+
+        // Restore saved widths.
+        for (const key of Object.keys(config)) {
+          const saved = Number(localStorage.getItem(config[key].storageKey));
+          if (Number.isFinite(saved) && saved > 0) {
+            const clamped = Math.min(config[key].max, Math.max(config[key].min, saved));
+            workspace.style.setProperty(config[key].varName, `${clamped}px`);
+          }
+        }
+
+        let active = null;
+
+        function onPointerMove(event) {
+          if (!active) {
+            return;
+          }
+          const cfg = config[active.key];
+          const delta = event.clientX - active.startX;
+          const next = Math.min(cfg.max, Math.max(cfg.min, active.startWidth + delta));
+          workspace.style.setProperty(cfg.varName, `${next}px`);
+        }
+
+        function endDrag() {
+          if (!active) {
+            return;
+          }
+          const cfg = config[active.key];
+          const current = getComputedStyle(workspace).getPropertyValue(cfg.varName).trim();
+          const px = Math.round(parseFloat(current));
+          if (Number.isFinite(px)) {
+            localStorage.setItem(cfg.storageKey, String(px));
+          }
+          active.gutter.classList.remove("dragging");
+          document.body.classList.remove("col-resizing");
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", endDrag);
+          active = null;
+        }
+
+        workspace.querySelectorAll(".gutter").forEach((gutter) => {
+          const key = gutter.dataset.gutter;
+          const cfg = config[key];
+          if (!cfg) {
+            return;
+          }
+
+          gutter.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            const col = key === "sidebar"
+              ? workspace.querySelector(".col-sidebar")
+              : workspace.querySelector(".col-cuelist");
+            active = { key, gutter, startX: event.clientX, startWidth: col.getBoundingClientRect().width };
+            gutter.classList.add("dragging");
+            document.body.classList.add("col-resizing");
+            window.addEventListener("pointermove", onPointerMove);
+            window.addEventListener("pointerup", endDrag);
+          });
+
+          // Double-click a gutter to reset that column to its default width.
+          gutter.addEventListener("dblclick", () => {
+            workspace.style.setProperty(cfg.varName, `${cfg.default}px`);
+            localStorage.removeItem(cfg.storageKey);
+          });
+        });
+      }
+
+      setupColumnResizers();
+      setTheme(document.documentElement.getAttribute("data-theme") || "light");
+      applyStaticI18n();
+      setUiSkin(document.documentElement.getAttribute("data-skin") || "default");
+      init().catch((error) => setMessage(error.message, "bad"));
+    </script>
+  </body>
+</html>
